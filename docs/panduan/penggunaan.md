@@ -1,0 +1,89 @@
+# 2. Penggunaan
+
+## Bicara ke Nochi
+
+1. **Mulai.** Klik notch, atau tekan `Super+A`.
+2. **Bicara.** Batang suara bergerak mengikuti suaramu. Musik dijeda dulu supaya tidak ikut terekam.
+3. **Selesai.** Diam dua detik, tekan `Enter`, `Super+A` lagi, atau klik notch.
+4. **Tunggu.** Nochi menampilkan kalimat yang ia dengar, lalu setiap langkah yang sedang dikerjakan.
+5. **Jawaban.** Nochi menuliskannya dan membacakannya.
+
+<img src="gambar/alur.webp" alt="Dari atas: mendengarkan, kalimat yang didengar, langkah yang sedang dikerjakan, dan jawaban" width="620">
+
+Tidak ada langkah konfirmasi. Begitu kamu berhenti bicara, tugasnya langsung jalan. Kalau salah ucap, tekan `Esc` atau ✕ sebelum diam dua detik. Kalau sudah telanjur jalan, klik ■.
+
+### Yang perlu diketahui
+
+- Rekaman paling lama dua menit.
+- Kalau dalam delapan detik tidak terdengar suara, Nochi berhenti sendiri dan tidak mengirim apa pun.
+- Angka di kanan adalah lama bekerja. Kalau kamu memakai API key, biayanya ikut muncul, misalnya `0:12 · $0.03`.
+
+## Contoh perintah
+
+| Keperluan | Coba bilang |
+| :--- | :--- |
+| Aplikasi | "Buka browser, terus buka YouTube." |
+| Proyek | "Jalankan server toko kopi, terus buka di browser." |
+| File | "Pindahin semua PDF di Downloads ke folder Dokumen." |
+| Mencari | "Cari cara mengganti tema GRUB, kasih langkah singkatnya." |
+| Sistem | "Aplikasi apa yang paling banyak makan RAM?" |
+| Layar | "Lihat layarku, error ini maksudnya apa?" |
+
+Nama proyek dikenali dari folder yang kamu isi di `--projects`, jadi sebut saja namanya.
+
+## Setelah Nochi menjawab
+
+| Yang kamu lakukan | Yang terjadi |
+| :--- | :--- |
+| Bicara lagi | Melanjutkan percakapan yang sama, jadi "yang tadi itu dihapus aja" dimengerti. |
+| Klik ✕, atau tekan `Esc` saat kursor ada di notch | Jawaban ditutup, suara berhenti, dan percakapan berikutnya mulai dari awal. |
+| Membiarkannya | 15 detik setelah selesai bicara, jawabannya dilipat. Arahkan kursor ke notch untuk melihatnya lagi. |
+| Menyorot teks | Jawaban bisa disalin, dan link di dalamnya bisa diklik. |
+
+## Menghentikan tugas
+
+Klik ■. Program yang sedang dijalankan AI ikut berhenti. Aplikasi yang sudah telanjur dibuka tetap terbuka. Bilang "lanjutkan" kalau mau diteruskan.
+
+## Menitipkan file
+
+<img src="../../.github/makan.webp" alt="Dua gambar ditarik ke notch, dimakan, lalu muncul di slot" width="620">
+
+Slot Nochi adalah tempat singgah untuk memindahkan file dari satu aplikasi ke aplikasi lain.
+
+- **Menyimpan:** tarik file, folder, atau gambar dari browser ke notch, lalu lepas. Slotnya lima.
+- **Mengambil:** arahkan kursor ke notch, lalu tarik filenya ke tujuan.
+- **Mengeluarkan:** arahkan kursor ke file, lalu klik ✕ kecil di sudutnya.
+
+<img src="gambar/rak.webp" alt="Lima slot berisi empat gambar dan satu folder" width="620">
+
+File aslinya aman. Nochi hanya mengingat lokasinya, tidak pernah memindah, mengubah, atau menghapusnya. Titik kecil di bawah matanya menunjukkan berapa file yang sedang dititipkan.
+
+Beberapa hal kecil:
+
+- Setelah ditarik keluar, file tetap ada di slotnya sampai kamu tekan ✕. Hyprland tidak memberi tahu apakah tarikannya sampai ke tujuan.
+- Gambar yang ditarik dari browser disimpan di `~/.local/share/nochi`. Tombol ✕ memindahkannya ke Sampah.
+- Kalau file aslinya sudah dipindah atau dihapus, slotnya menampilkan "Aslinya hilang".
+- Isi slot tidak dikirim ke AI.
+
+## Menyalakan dan mematikan
+
+<img src="gambar/saklar.webp" alt="Quick toggles caelestia dengan tombol bergambar mata dan mulut Nochi" width="440">
+
+Klik tombol bergambar wajah Nochi di quick toggles caelestia. Kalau dimatikan saat bekerja, tugasnya dihentikan dulu dengan rapi. Kalau tombolnya belum ada, [tampilkan dulu](instalasi.md#4-tampilkan-saklarnya-opsional).
+
+## Saat Nochi menyingkir
+
+- **Jendela layar penuh:** notch bersembunyi, dan muncul di atasnya hanya kalau ada yang perlu dilihat.
+- **Dashboard caelestia terbuka:** notch mundur supaya tidak bertumpuk.
+- **Lima menit tidak dipakai:** Nochi tertidur. Arahkan kursor untuk membangunkannya.
+- **Lebih dari satu layar:** Nochi hanya ada di layar pertama.
+
+## Dari terminal
+
+| Perintah | Hasil |
+| :--- | :--- |
+| `caelestia shell nochi talk` | Mulai mendengarkan, sama seperti `Super+A`. |
+| `caelestia shell nochi ask "buka browser"` | Mengirim perintah lewat teks, tanpa mikrofon. |
+| `caelestia shell nochi state` | Keadaan Nochi sekarang dalam bentuk JSON. |
+
+Tanpa caelestia CLI, ganti `caelestia shell` dengan `qs -c caelestia ipc call`.

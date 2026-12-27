@@ -1,0 +1,62 @@
+Nochi
+Copyright 2026 Raditt10 (https://github.com/Raditt10)
+
+This product was created by Raditt10.
+Original source: https://github.com/Raditt10/nochi
+
+Any redistribution or derivative work must keep this NOTICE file,
+credit Raditt10 as the original author, and must not present the
+project, or the "Nochi" name and character, as someone else's work.
+
+----------------------------------------------------------------------
+Parts of this repository by others
+----------------------------------------------------------------------
+
+caelestia.patch
+    Changes to caelestia shell (https://github.com/caelestia-dots/shell),
+    under the license of that project: GPL-3.0-only, see
+    LICENSES/GPL-3.0-only.txt.
+
+tts/src/helper.cpp, tts/src/helper.h
+    From Supertonic (https://github.com/supertone-oss-archive/supertonic),
+    Copyright (c) 2025 Supertone Inc., MIT License, see tts/src/LICENSE.
+
+Logo.qml
+    The mark of Claude comes from simple-icons (https://simpleicons.org),
+    CC0 1.0. The marks of the other services come from models.dev
+    (https://github.com/anomalyco/models.dev), under this license:
+
+    MIT License
+
+    Copyright (c) 2025 models.dev
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+----------------------------------------------------------------------
+Downloaded by install.sh, not part of this repository
+----------------------------------------------------------------------
+
+whisper.cpp and its Whisper model      MIT License
+Silero VAD model                       MIT License
+Supertonic 3 model                     BigScience Open RAIL-M, see tts/LICENSE after installing
+ONNX Runtime                           MIT License
+JSON for Modern C++                    MIT License
+
+All product names, logos and brands are property of their respective owners.
+Their use here does not imply endorsement.

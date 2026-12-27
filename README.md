@@ -1,0 +1,208 @@
+<div align="center">
+
+<p><img src="./.github/banner.jpg" alt="Nochi: tinggal ngomong, langsung dikerjain" width="100%" /></p>
+
+<p>
+  <a href="https://github.com/Raditt10/nochi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Raditt10/nochi/ci.yml?branch=main&style=flat-square&label=CI" alt="Status CI" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-6f63c9?style=flat-square" alt="Lisensi Apache 2.0" /></a>
+  <img src="https://img.shields.io/badge/caelestia-v2.6.0-8f7bd6?style=flat-square" alt="Untuk caelestia v2.6.0" />
+  <img src="https://img.shields.io/badge/Hyprland-Wayland-b383cf?style=flat-square&logo=hyprland&logoColor=white" alt="Hyprland, Wayland" />
+  <img src="https://img.shields.io/badge/suara-lokal-d58bc0?style=flat-square" alt="Suara diproses secara lokal" />
+</p>
+
+<p>
+  <a href="#memasang">Memasang</a> •
+  <a href="#cara-pakai">Cara pakai</a> •
+  <a href="#memilih-ai">Memilih AI</a> •
+  <a href="#izin">Izin</a> •
+  <a href="#kustomisasi">Kustomisasi</a> •
+  <a href="#kalau-ada-masalah">Kalau ada masalah</a>
+</p>
+
+<p><b><a href="./docs/panduan/README.md">Baca panduan lengkapnya</a></b></p>
+
+</div>
+
+**Nochi** adalah asisten suara yang tinggal di notch desktop Hyprland. Kamu klik, bicara, lalu AI pilihanmu langsung mengerjakannya di komputermu: membuka aplikasi, menjalankan proyek, merapikan file, sampai mencari di web. Begitu selesai, Nochi membacakan hasilnya.
+
+<img src="./.github/demo.webp" alt="Nochi diklik, mendengarkan perintah, menyalinnya, mengerjakan langkah demi langkah, lalu membacakan jawabannya" width="100%" />
+
+## Fitur
+
+| Fitur | Penjelasan |
+| :--- | :--- |
+| **Bicara, langsung jalan** | Tidak ada tombol kirim atau langkah konfirmasi. Diam dua detik, Nochi mulai bekerja. |
+| **AI bebas pilih** | Claude, ChatGPT, Gemini, OpenRouter, atau lebih dari 300 layanan lain, dengan login atau API key milikmu. |
+| **Izin bertingkat** | Empat tingkat, dari hanya membaca sampai akses penuh, diingat untuk tiap layanan. |
+| **Suara tetap di komputermu** | Ucapanmu disalin dan jawabannya dibacakan secara lokal. Rekaman mikrofon tidak pernah dikirim ke mana pun. |
+| **Titip file** | Tarik sampai lima file ke Nochi dan ia memakannya. Tarik keluar lagi saat dibutuhkan. |
+| **Menyatu dengan caelestia** | Digambar sebagai bagian bingkai layar, warnanya ikut tema, dan punya saklar sendiri di quick toggles. |
+| **Wajah yang hidup** | Telinga, mata, dan mulutnya mengikuti apa yang sedang terjadi. |
+
+<img src="./.github/wajah.webp" alt="Delapan ekspresi Nochi: siaga, mendengar, berpikir, bekerja, senang, bicara, waduh, dan tidur" width="100%" />
+
+## Memasang
+
+Yang dibutuhkan:
+
+- **[caelestia shell](https://github.com/caelestia-dots/shell) v2.6.0** di Hyprland. Versi lain belum didukung.
+- **[Claude Code](https://claude.com/product/claude-code)** atau **[opencode](https://opencode.ai)** sebagai otaknya, cukup salah satu.
+- Ruang kosong sekitar 1 GB untuk model suara.
+
+**1. Pasang paket yang diperlukan.** Contoh untuk Arch Linux, distro lain ada di [panduan instalasi](./docs/panduan/instalasi.md#paket-yang-dibutuhkan):
+
+```bash
+sudo pacman -S --needed base-devel git cmake curl jq pipewire-audio ffmpeg
+
+# Opsional, supaya transkripsi lebih cepat:
+sudo pacman -S --needed vulkan-headers vulkan-icd-loader spirv-headers shaderc
+```
+
+**2. Kalau caelestia dipasang dari AUR,** salin dulu ke folder pribadimu, karena berkas milik paket tidak boleh diubah:
+
+```bash
+mkdir -p ~/.config/quickshell
+cp -r /etc/xdg/quickshell/caelestia ~/.config/quickshell/
+```
+
+**3. Pasang Nochi.** Ganti `~/Projects` dengan folder tempat proyek-proyekmu, atau hapus opsinya kalau tidak perlu:
+
+```bash
+git clone https://github.com/Raditt10/nochi.git ~/nochi
+cd ~/nochi
+./install.sh --projects ~/Projects
+```
+
+**4. Tambahkan pintasan Super+A** di `~/.config/caelestia`, pilih yang sesuai dengan konfigurasi Hyprland-mu:
+
+```bash
+# hypr-user.conf
+bind = Super, A, global, caelestia:nochi
+```
+
+```lua
+-- hypr-user.lua
+hl.bind("SUPER + A", hl.dsp.global("caelestia:nochi"))
+```
+
+**5. Muat ulang caelestia** dengan `Ctrl+Super+Alt+R`, lalu klik notch di tengah atas layar.
+
+> [!IMPORTANT]
+> caelestia memuat Nochi dari folder `~/nochi`, jadi jangan dihapus. Kalau foldernya kamu pindah, jalankan `./install.sh` sekali lagi.
+
+| Keperluan | Perintah |
+| :--- | :--- |
+| Memperbarui Nochi | `git pull && ./install.sh`, lalu muat ulang caelestia |
+| Mencopot | `./uninstall.sh` |
+| Mencopot beserta pengaturan dan API key | `./uninstall.sh --purge` |
+
+## Cara pakai
+
+| Yang kamu lakukan | Yang terjadi |
+| :--- | :--- |
+| Klik notch, atau `Super+A` | Nochi mendengarkan. |
+| Berhenti bicara dua detik, `Enter`, atau klik lagi | Ucapanmu disalin, lalu langsung dikerjakan. |
+| `Esc` atau ✕ saat mendengarkan | Batal, tidak ada yang dikirim. |
+| ■ saat Nochi bekerja | Tugasnya dihentikan. |
+| Bicara lagi selama jawaban belum ditutup | Lanjut di percakapan yang sama. |
+| Arahkan kursor ke notch | Melihat lagi jawaban terakhir dan file titipan. |
+
+Bicaralah seperti ke teman. Beberapa contoh:
+
+- "Buka proyek toko kopi, terus jalankan servernya."
+- "File apa yang paling besar di folder Downloads?"
+- "Cari jadwal kereta ke Bandung besok pagi."
+- "Kecilin volumenya jadi tiga puluh persen."
+
+Musik dijeda selama Nochi mendengarkan dan bicara, lalu dilanjutkan sendiri.
+
+### Menitipkan file
+
+<img src="./.github/makan.webp" alt="Dua gambar ditarik ke notch. Nochi membuka mulut, memakannya, lalu keduanya muncul di slot." width="100%" />
+
+Tarik file, folder, atau gambar dari browser ke notch. Slotnya lima. Nochi hanya mengingat lokasinya, jadi file aslimu tidak pernah dipindah, diubah, atau dihapus.
+
+## Memilih AI
+
+Klik ikon gerigi di sebelah mikrofon.
+
+<img src="./.github/pilih-ai.webp" alt="Kiri: halaman pengaturan berisi layanan, API key, model, izin, dan suara. Kanan: daftar model Gemini beserta harganya." width="100%" />
+
+| Layanan | Mesin | Tanpa API key |
+| :--- | :--- | :--- |
+| Claude | [Claude Code](https://claude.com/product/claude-code) | Memakai login Claude Code. |
+| ChatGPT | [opencode](https://opencode.ai) | Jalankan `opencode auth login`, lalu masuk dengan akun ChatGPT Plus atau Pro. |
+| Gemini, OpenRouter, dan lainnya | [opencode](https://opencode.ai) | Memakai login opencode kalau ada. |
+
+Tombol ✓ menyimpan, lalu Nochi menyapa lewat model yang kamu pilih. Jadi kunci, model, atau koneksi yang salah langsung ketahuan. API key disimpan di `~/.config/nochi/keys` dan hanya bisa dibaca akunmu.
+
+Semua pilihannya dijelaskan di [panduan pengaturan](./docs/panduan/pengaturan.md).
+
+## Izin
+
+Nochi bekerja tanpa bertanya, jadi tentukan dulu seberapa jauh ia boleh bertindak:
+
+| Izin | Claude | Layanan lain |
+| :--- | :--- | :--- |
+| **Akses penuh** | Semuanya, tanpa pemeriksaan. | Semuanya, tanpa pemeriksaan. |
+| **Otomatis** (bawaan) | Semuanya, tapi tindakannya dinilai dulu dan yang berisiko ditolak. | Semuanya, kecuali perintah yang tidak bisa dibatalkan seperti `rm` dan `git push --force`. |
+| **Edit file** | Membaca, mengubah, dan memindah file. Perintah lain ditolak. | Membaca, mencari di web, dan mengubah file. Semua perintah ditolak. |
+| **Rencana saja** | Membaca dan menyarankan. | Membaca dan mencari di web. |
+
+> [!WARNING]
+> Nochi menjalankan perintah sungguhan dengan hak akunmu, dan AI bisa keliru. Baca [keamanan dan privasi](./docs/panduan/keamanan.md) sebelum memilih **Akses penuh**.
+
+## Kustomisasi
+
+| Yang diubah | Lokasi |
+| :--- | :--- |
+| Sifat, gaya bicara, dan aturan untuk AI | `prompt.md` |
+| Bentuk dan gerak wajah | `Face.qml` |
+| Tinggi dan kecepatan suara | `pitch` dan `speed` di `Voice.qml` |
+| Perintah yang ditolak | `refused` di `Agent.qml` |
+| Warna | Ikut tema caelestia, tidak perlu diatur. |
+
+Tekan `Ctrl+Super+Alt+R` setelah mengubah kode. Selengkapnya, termasuk mengganti bahasa, ada di [panduan kustomisasi](./docs/panduan/kustomisasi.md).
+
+## Pengembangan
+
+Nochi ditulis dengan QML untuk [Quickshell](https://quickshell.org). Ucapan disalin oleh [whisper.cpp](https://github.com/ggml-org/whisper.cpp), dan suaranya dibuat oleh [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) lewat program C++ kecil.
+
+```
+nochi/
+├── Notch.qml          # Isi notch dan alurnya: dengar, salin, kerjakan, jawab
+├── Agent.qml          # Menjalankan Claude Code atau opencode
+├── Settings.qml       # Halaman pengaturan
+├── Voice.qml          # Membacakan jawaban
+├── Shelf.qml          # Lima slot file
+├── Face.qml           # Wajah Nochi
+├── Logo.qml           # Logo layanan AI
+├── IconButton.qml     # Tombol bulat
+├── prompt.md          # Instruksi untuk AI
+├── caelestia.patch    # Sambungan ke caelestia shell
+├── tts/src/           # Program pembaca suara
+├── check.sh           # Tes, tanpa biaya dan tanpa AI sungguhan
+└── docs/panduan/      # Panduan lengkap
+```
+
+Jalankan `./check.sh` sebelum mengirim perubahan. Alurnya dijelaskan di [cara kerja](./docs/panduan/cara-kerja.md).
+
+## Kalau ada masalah
+
+| Gejala | Solusi |
+| :--- | :--- |
+| Notch tidak muncul | Muat ulang dengan `Ctrl+Super+Alt+R`. Kalau tetap tidak ada, jalankan `./install.sh` lagi. |
+| Hilang setelah caelestia diperbarui | Pembaruan menimpa sambungannya. Lihat [memperbarui caelestia](./docs/panduan/instalasi.md#memperbarui-caelestia). |
+| "Aku nggak dengar apa-apa" | Pastikan mikrofon yang benar menjadi masukan bawaan dan tidak dibisukan. |
+| "Claude Code belum terpasang" | Pasang [Claude Code](https://claude.com/product/claude-code), atau pilih layanan lain di pengaturan. |
+| Menyalin ucapan terasa lama | Bangun ulang dengan [dukungan Vulkan](./docs/panduan/instalasi.md#transkripsi-lebih-cepat-dengan-vulkan). |
+
+Daftar lengkapnya ada di [pemecahan masalah](./docs/panduan/masalah.md).
+
+## Kontribusi
+
+Laporan bug, ide, dan pull request diterima. Mulai dari [CONTRIBUTING.md](./CONTRIBUTING.md). Celah keamanan dilaporkan lewat jalur pribadi di [SECURITY.md](./SECURITY.md).
+
+## Lisensi
+
+[Apache License 2.0](./LICENSE) © 2026 Raditt10. `caelestia.patch` mengikuti lisensi caelestia shell, GPL-3.0. Komponen pihak ketiga dan lisensinya tercantum di [NOTICE](./NOTICE). Nama dan logo layanan AI adalah milik pemiliknya masing-masing.

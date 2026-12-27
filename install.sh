@@ -1,0 +1,141 @@
+#!/bin/bash
+# Installs Nochi into this user's caelestia shell. Can be run again: what is there already and right is left alone.
+set -euo pipefail
+
+here=$(dirname "$(realpath "$0")")
+shell=${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/caelestia
+settings=$HOME/.config/nochi/settings.json
+build=$here/.build # not in /tmp, which can be memory
+whisper=v1.9.6
+onnxruntime=1.32.0
+projects=
+
+say() { printf '\033[1;35m==>\033[0m %s\n' "$*"; }
+die() { printf '\033[1;31mGagal:\033[0m %s\n' "$*" >&2; exit 1; }
+usage() {
+    cat <<'E2'
+Memasang Nochi ke caelestia shell. Aman dijalankan berulang kali.
+
+  ./install.sh [--projects FOLDER]
+
+  --projects FOLDER   Tempat proyek-proyekmu, supaya Nochi mengenal namanya dan boleh bekerja di sana
+  -h, --help          Tampilkan bantuan ini
+E2
+}
+
+while (($#)); do
+    case $1 in
+    --projects) [ -d "${2:-}" ] || die "folder proyek \"${2:-}\" tidak ada."; projects=$(realpath "$2"); shift 2 ;;
+    -h | --help) usage; exit ;;
+    *) usage >&2; exit 2 ;;
+    esac
+done
+
+# FILE CHECKSUM ADDRESS: downloads a file, unless it is there and right
+fetch() {
+    [ -e "$1" ] && sha256sum --status -c <<< "$2  $1" && return
+    echo "    ${1##*/}"
+    mkdir -p "${1%/*}"
+    curl -fL --progress-bar --retry 3 -C - -o "$1.part" "$3" || die "unduhan ${1##*/} terputus. Jalankan lagi, nanti dilanjutkan."
+    sha256sum --status -c <<< "$2  $1.part" || { rm "$1.part"; die "isi ${1##*/} tidak seperti seharusnya. Jalankan lagi."; }
+    mv "$1.part" "$1"
+}
+
+say "Memeriksa kebutuhan"
+missing=()
+for tool in git cmake c++ curl jq patch pw-record pw-cat setpriv pgrep gio; do
+    command -v "$tool" > /dev/null || missing+=("$tool")
+done
+((${#missing[@]} == 0)) || die "belum ada ${missing[*]}. Nama paketnya ada di docs/panduan/instalasi.md."
+[ -e "$shell/modules/drawers/Panels.qml" ] || die "caelestia tidak ada di $shell. Lihat docs/panduan/instalasi.md."
+[[ $here =~ ^[[:alnum:]/._-]+$ ]] || die "pindahkan folder ini ke alamat tanpa spasi atau tanda khusus, sekarang $here."
+case $(uname -m) in
+x86_64) arch=x64 sum=bb169b7e374731730d2ae406fb39de7be4b315f413a9132efe896261c31bb503 ;;
+aarch64) arch=aarch64 sum=81a46251dd90da4122f4b9ceb4433f836fbc79ee1eddffca7c09033af81a1939 ;;
+*) die "prosesor $(uname -m) belum didukung." ;;
+esac
+
+say "Memeriksa model suara (sekitar 930 MB, hanya diunduh sekali)"
+while read -r checksum file; do
+    case $file in
+    stt/ggml-large*) source=ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1 ;;
+    stt/*) source=ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b ;;
+    tts/*) source=Supertone/supertonic-3/resolve/724fb5abbf5502583fb520898d45929e62f02c0b ;;
+    esac
+    fetch "$here/$file" "$checksum" "https://huggingface.co/$source/${file#*/}"
+done <<'E2'
+394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2 stt/ggml-large-v3-turbo-q5_0.bin
+2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987 stt/ggml-silero-v6.2.0.bin
+0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f tts/LICENSE
+c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db tts/onnx/duration_predictor.onnx
+c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff tts/onnx/text_encoder.onnx
+42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09 tts/onnx/tts.json
+9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f tts/onnx/unicode_indexer.json
+883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c tts/onnx/vector_estimator.onnx
+085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba tts/onnx/vocoder.onnx
+bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2 tts/voice_styles/F1.json
+7c722c6a72707b1a77f035d67f0d1351ba187738e06f7683e8c72b1df3477fc6 tts/voice_styles/F2.json
+12f6ef2573baa2defa1128069cb59f203e3ab67c92af77b42df8a0e3a2f7c6ab tts/voice_styles/F3.json
+c2fa764c1225a76dfc3e2c73e8aa4f70d9ee48793860eb34c295fff01c2e032b tts/voice_styles/F4.json
+45966e73316415626cf41a7d1c6f3b4c70dbc1ba2bee5c1978ef0ce33244fc8d tts/voice_styles/F5.json
+e35604687f5d23694b8e91593a93eec0e4eca6c0b02bb8ed69139ab2ea6b0a5b tts/voice_styles/M1.json
+b76cbf62bac707c710cf0ae5aba5e31eea1a6339a9734bfae33ab98499534a50 tts/voice_styles/M2.json
+ea1ac35ccb91b0d7ecad533a2fbd0eec10c91513d8951e3b25fbba99954e159b tts/voice_styles/M3.json
+ca8eefad4fcd989c9379032ff3e50738adc547eeb5e221b82593a6d7b3bac303 tts/voice_styles/M4.json
+dd22b92740314321f8ae11c5e87f8dd60d060f15dd3a632b5adf77f471f77af2 tts/voice_styles/M5.json
+E2
+
+mkdir -p "$build"
+if [ ! -x "$here/stt/whisper-cli" ]; then
+    say "Membangun whisper.cpp $whisper (beberapa menit)"
+    # the filter hides a harmless warning about the kind of tag
+    [ -d "$build/whisper" ] || git clone -q --depth 1 -b "$whisper" https://github.com/ggml-org/whisper.cpp "$build/whisper" 2> >(grep -v "is not a commit" >&2)
+    configure() { rm -rf "$build/whisper/build"; cmake -S "$build/whisper" -B "$build/whisper/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF "$@" > "$build/whisper.log" 2>&1; }
+    if configure -DGGML_VULKAN=ON; then
+        echo "    memakai kartu grafis (Vulkan)"
+    else
+        echo "    memakai prosesor saja. Supaya lebih cepat, pasang paket pengembangan Vulkan, hapus stt/whisper-cli, lalu jalankan lagi."
+        configure || die "whisper.cpp tidak bisa disiapkan, lihat $build/whisper.log."
+    fi
+    cmake --build "$build/whisper/build" --target whisper-cli -j "$(nproc)" >> "$build/whisper.log" 2>&1 || die "whisper.cpp gagal dibangun, lihat $build/whisper.log."
+    install -s "$build/whisper/build/bin/whisper-cli" "$here/stt/whisper-cli"
+fi
+if [ ! "$here/tts/suara" -nt "$here/tts/src/suara.cpp" ]; then
+    say "Membangun suara Nochi"
+    fetch "$build/onnxruntime.tgz" "$sum" "https://github.com/microsoft/onnxruntime/releases/download/v$onnxruntime/onnxruntime-linux-$arch-$onnxruntime.tgz"
+    fetch "$build/include/nlohmann/json.hpp" aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63 https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp
+    mkdir -p "$build/onnxruntime"
+    tar xzf "$build/onnxruntime.tgz" -C "$build/onnxruntime" --strip-components=1
+    c++ -std=c++17 -O2 -s -I "$build/include" -I "$build/onnxruntime/include" "$here/tts/src/suara.cpp" "$here/tts/src/helper.cpp" \
+        -L "$build/onnxruntime/lib" -lonnxruntime -Wl,-rpath,"\$ORIGIN" -o "$here/tts/suara"
+    cp -L "$build/onnxruntime/lib/libonnxruntime.so.1" "$here/tts/"
+fi
+
+say "Menyambungkan ke caelestia"
+wrapper=$shell/modules/nochi/Wrapper.qml
+if [ -e "$wrapper" ]; then
+    sed -i "s#\"file://.*/Notch.qml\"#\"file://$here/Notch.qml\"#" "$wrapper" # this folder may have moved
+else
+    changes=$(sed "s#@NOCHI@#$here#" "$here/caelestia.patch")
+    patch -d "$shell" -p1 --dry-run <<< "$changes" > "$build/patch.log" || die "caelestia-mu bukan versi yang didukung patch ini (v2.6.0). Tidak ada yang diubah, rinciannya di $build/patch.log."
+    patch -d "$shell" -p1 -s --no-backup-if-mismatch <<< "$changes"
+fi
+
+if [ "$projects" ]; then
+    mkdir -p "${settings%/*}"
+    saved=$(cat "$settings" 2> /dev/null || echo '{}')
+    jq --arg folder "$projects" '.projects = $folder' <<< "$saved" > "$settings"
+fi
+rm -rf "$build"
+
+export PATH=$HOME/.local/bin:$HOME/.opencode/bin:$PATH
+command -v claude > /dev/null || command -v opencode > /dev/null || echo "    Nochi masih butuh otaknya: pasang Claude Code atau opencode, lihat docs/panduan/instalasi.md."
+cat <<'E2'
+
+Nochi terpasang. Tinggal dua langkah:
+
+  1. Pintasan Super+A, tambahkan satu baris di ~/.config/caelestia:
+       hypr-user.conf   bind = Super, A, global, caelestia:nochi
+       hypr-user.lua    hl.bind("SUPER + A", hl.dsp.global("caelestia:nochi"))
+  2. Muat ulang caelestia dengan Ctrl+Super+Alt+R, lalu klik notch di tengah atas layar.
+E2

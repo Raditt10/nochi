@@ -1,0 +1,109 @@
+# 5. Cara kerja
+
+Bab ini untuk yang ingin tahu isi Nochi, atau mau mengubahnya.
+
+## Alurnya
+
+```mermaid
+flowchart LR
+    A["Ucapanmu"] --> B["pw-record<br/>merekam"]
+    B --> C["whisper.cpp<br/>menyalin jadi teks"]
+    C --> D{"Layanan<br/>pilihanmu"}
+    D -->|Claude| E["Claude Code"]
+    D -->|lainnya| F["opencode"]
+    E --> G["Jawaban"]
+    F --> G
+    G --> H["Supertonic 3<br/>membacakan"]
+```
+
+Hanya kotak Claude Code dan opencode yang berhubungan dengan internet. Sisanya berjalan di komputermu.
+
+`Notch.qml` memegang satu keadaan pada satu waktu:
+
+| Fase | Yang terjadi | Berikutnya |
+| :--- | :--- | :--- |
+| `idle` | Menunggu. Hanya matanya yang terlihat. | `listen` atau `settings` |
+| `listen` | Merekam, dan menghentikan musik. | `transcribe`, atau `idle` kalau batal |
+| `transcribe` | whisper.cpp menyalin rekaman, lalu rekamannya dihapus. | `work`, atau `done` kalau tidak ada kata |
+| `work` | AI bekerja. Langkahnya tampil satu per satu. | `done` |
+| `done` | Jawaban tampil dan dibacakan. | `listen`, atau `idle` setelah ditutup |
+| `settings` | Halaman pengaturan terbuka. | `work` untuk menyapa, atau kembali ke fase sebelumnya |
+
+## Mendengar
+
+- Suara direkam 16 kHz mono oleh `pw-record` dari masukan bawaan PipeWire.
+- Akhir ucapan ditentukan dari kerasnya suara dibanding bising ruangan, yang diukur terus selama merekam. Diam dua detik berarti selesai.
+- Penyalinnya whisper.cpp dengan model `large-v3-turbo` yang dipadatkan (q5_0). Model kecil kedua, Silero VAD, membuang bagian yang hening. Tanpa itu, Whisper suka mengarang kalimat dari keheningan.
+- Whisper selalu mendengarkan 30 detik penuh. Nochi memendekkannya sesuai panjang rekaman, jadi perintah pendek selesai kira-kira dua kali lebih cepat.
+- Nama folder di `projects` diberikan sebagai petunjuk ejaan.
+
+## Mengerjakan
+
+`Agent.qml` menjalankan salah satu dari dua program, lalu membaca kejadian yang dikirimnya baris demi baris dalam bentuk JSON.
+
+| | Claude | Layanan lain |
+| :--- | :--- | :--- |
+| Program | `claude -p --output-format stream-json` | `opencode run --format json` |
+| Izin | `--permission-mode` | Aturan `permission` lewat `OPENCODE_CONFIG_CONTENT` |
+| API key | Dibaca oleh `apiKeyHelper` | Dirujuk sebagai `{file:…}` |
+| Instruksi | `prompt.md` ditambahkan ke instruksi sistem | `prompt.md` di `instructions` |
+| Lanjutan | `--resume` | `--session` |
+
+Di kedua program, API key hanya dirujuk lewat alamat berkasnya. Jadi kuncinya tidak terlihat di daftar proses.
+
+**Menghentikan tugas.** AI dan program yang dijalankannya dibungkus `setpriv --pdeathsig TERM` dua lapis. Lapis pertama ikut mati kalau caelestia ditutup paksa. Lapis kedua lalu membereskan semua proses di bawahnya. Karena itu tidak ada tugas yang tertinggal di belakang layar.
+
+**Kalau layanan bermasalah.** Tiap layanan menulis pesan galatnya sendiri-sendiri. `reason()` menerjemahkannya menjadi satu kalimat yang jelas, misalnya kunci ditolak, kuota habis, atau tidak ada internet. opencode mencoba lagi tanpa batas, jadi Nochi menyerah setelah 60 detik tanpa kabar.
+
+## Bicara
+
+- `Voice.qml` mengubah tulisan menjadi seperti yang diucapkan orang. "Rp1.500" menjadi "seribu lima ratus rupiah", "14.30" menjadi "empat belas tiga puluh", dan link dibaca nama situsnya saja.
+- `tts/src/suara.cpp` membuat suaranya dengan Supertonic 3 lewat ONNX Runtime. Kalimat berikutnya dibuat selagi kalimat pertama diputar, jadi jawaban panjang pun langsung mulai dibaca.
+- Kerasnya suara diukur untuk menggerakkan mulut dan telinganya.
+- Pesan galat hanya ditulis, tidak dibacakan.
+
+Model pendengaran dan suara hanya dimuat selama dipakai. Saat Nochi diam, RAM yang terpakai hampir nol.
+
+## Slot file
+
+`Shelf.qml` menyimpan lima alamat file di `~/.local/share/nochi/shelf.json`. Isi filenya tidak disalin, kecuali gambar dari browser, karena gambar itu memang belum punya file. Pratinjaunya dibuat `ffmpeg` dalam proses terpisah.
+
+## Sambungan ke caelestia
+
+`caelestia.patch` mengubah lima berkas dan menambah dua:
+
+| Berkas caelestia | Tambahannya |
+| :--- | :--- |
+| `modules/nochi/Wrapper.qml` (baru) | Memuat `Notch.qml`, menempatkannya di tengah atas, dan memberi jendela sendiri di atas aplikasi layar penuh. |
+| `services/Nochi.qml` (baru) | Menyimpan status nyala atau mati. |
+| `modules/drawers/Panels.qml` | Menaruh Nochi sejajar dengan dashboard dan launcher. |
+| `modules/drawers/ContentWindow.qml` | Menggambar bentuk hitamnya sebagai bagian bingkai, dan meminjam keyboard saat dibutuhkan. |
+| `modules/drawers/Regions.qml` | Membuat area notch bisa diklik. |
+| `modules/utilities/cards/Toggles.qml` | Tombol di quick toggles. |
+| `modules/nexus/pages/panels/UtilitiesPanel.qml` | Pilihan untuk menampilkan tombol itu. |
+
+Kode Nochi sendiri tidak masuk ke caelestia. `Wrapper.qml` memuatnya lewat alamat foldermu, jadi kesalahan di kode Nochi tidak bisa menghalangi caelestia menyala.
+
+## Keadaan dalam JSON
+
+`caelestia shell nochi state` mencetak satu baris JSON, berguna untuk skrip dan status bar:
+
+| Kunci | Isi |
+| :--- | :--- |
+| `phase` | Fase sekarang, seperti di tabel pertama. |
+| `status` | Langkah yang sedang dikerjakan. |
+| `answer`, `failed` | Jawaban terakhir, dan apakah itu kegagalan. |
+| `session` | Nomor percakapan di Claude Code atau opencode. Kosong berarti perintah berikutnya mulai dari awal. |
+| `provider`, `model`, `mode` | Layanan, model, dan izin yang dipakai. |
+| `files` | Isi lima slot. |
+
+## Tes
+
+`./check.sh` menjalankan salinan notch tanpa jendela, dengan `claude`, `opencode`, mikrofon, dan suara palsu. Jadi tesnya tidak pernah memakai kuota, dan tidak menyentuh pengaturanmu. Yang diperiksa antara lain:
+
+- perintah, perintah lanjutan, dan pesan galat di kedua mesin,
+- keheningan tidak pernah dikirim ke AI,
+- tugas benar-benar berhenti saat caelestia dimuat ulang atau crash,
+- batas tiap izin,
+- API key hanya bisa dibaca pemiliknya,
+- slot tidak pernah mengubah file asli.

@@ -1,0 +1,133 @@
+# 7. Pemecahan masalah
+
+Cari pesannya di tabel, atau ikuti [langkah memeriksa](#memeriksa-sendiri) di bawah.
+
+## Memasang
+
+| Pesan | Penyebab dan solusi |
+| :--- | :--- |
+| "belum ada …" | Program itu belum terpasang. Lihat [nama paketnya](instalasi.md#paket-yang-dibutuhkan). |
+| "caelestia tidak ada di …" | caelestia belum ada di folder pribadimu. [Salin dulu](instalasi.md#1-siapkan-caelestia-di-folder-pribadimu). |
+| "caelestia-mu bukan versi yang didukung" | Nochi butuh caelestia v2.6.0. Tidak ada yang diubah, jadi caelestia-mu aman. |
+| "unduhan … terputus" | Jalankan `./install.sh` lagi. Unduhannya dilanjutkan. |
+| "isi … tidak seperti seharusnya" | Berkas yang diterima rusak dan sudah dibuang. Jalankan lagi. |
+| "pindahkan folder ini ke alamat tanpa spasi" | Pindahkan foldernya, misalnya ke `~/nochi`, lalu jalankan lagi. |
+| "whisper.cpp gagal dibangun" | Baca baris terakhir di berkas log yang disebutkan. Biasanya ada paket pengembangan yang kurang. |
+| "bagian Nochi di caelestia sudah berubah" | Berkas caelestia yang disentuh Nochi sudah diedit, jadi pencopot tidak berani mengubahnya. Pasang ulang caelestia. |
+
+## Notch
+
+| Gejala | Solusi |
+| :--- | :--- |
+| Tidak muncul sama sekali | Muat ulang dengan `Ctrl+Super+Alt+R`. Kalau tetap tidak ada, periksa apakah Nochi dimatikan di quick toggles, lalu jalankan `./install.sh` lagi. |
+| Hilang setelah caelestia diperbarui | Sambungannya tertimpa. Lihat [memperbarui caelestia](instalasi.md#memperbarui-caelestia). |
+| Hilang setelah foldernya dipindah | Jalankan `./install.sh` dari lokasi yang baru. |
+| Tidak ada di quick toggles | [Tampilkan tombolnya](instalasi.md#4-tampilkan-saklarnya-opsional) di pengaturan caelestia. |
+| `Super+A` tidak berpengaruh | Periksa baris pintasannya di `~/.config/caelestia`, dan pastikan `Super+A` belum dipakai pintasan lain: `hyprctl binds`. |
+| Muncul hanya di satu layar | Memang begitu. Nochi hanya ada di layar pertama. |
+
+## Mendengar
+
+| Pesan | Penyebab dan solusi |
+| :--- | :--- |
+| "Aku nggak dengar apa-apa" | Mikrofon dibisukan, atau masukan bawaannya salah. Lihat [menguji mikrofon](#menguji-mikrofon). |
+| "Aku nggak menangkap kata-katanya" | Ada suara, tapi bukan ucapan yang jelas. Bicara lebih dekat ke mikrofon. |
+| "Transkripsi gagal (kode …)" | `stt/whisper-cli` tidak bisa jalan. Hapus berkas itu, lalu jalankan `./install.sh`. |
+| Nama proyek sering salah dengar | Isi [folder proyekmu](pengaturan.md#berkas-pengaturan), supaya namanya jadi petunjuk ejaan. |
+| Berhenti merekam terlalu cepat | Perpanjang [waktu diamnya](kustomisasi.md#waktu-dan-batas). |
+| Menyalin terasa lama | Bangun ulang [dengan Vulkan](instalasi.md#transkripsi-lebih-cepat-dengan-vulkan). |
+
+## AI
+
+| Pesan | Penyebab dan solusi |
+| :--- | :--- |
+| "Claude Code belum terpasang" atau "opencode belum terpasang" | [Pasang dulu](instalasi.md#menyiapkan-otaknya). |
+| "Login Claude Code habis" | Jalankan `claude /login` di terminal, atau isi API key di pengaturan. |
+| "… menolak API key-nya" | Kuncinya salah, sudah dicabut, atau milik layanan lain. Tempel yang baru. |
+| "Kuota atau saldo … habis" | Isi saldo, tunggu kuotanya pulih, atau pilih layanan lain. |
+| "… sedang penuh" | Layanannya sedang ramai. Coba beberapa menit lagi, atau pilih model lain. |
+| "… tidak bisa dihubungi" | Periksa internetmu. Untuk server sendiri, pastikan servernya menyala. |
+| "Model itu tidak tersedia" | Modelnya sudah dihapus, atau kuncimu tidak punya akses. Pilih model lain. |
+| "Percakapan tadi sudah tidak ada" | Riwayatnya sudah dihapus. Ulangi perintahnya, dan Nochi mulai dari awal. |
+| "Sudah 100 langkah" | Tugasnya sangat panjang, atau modelnya berputar-putar. Bilang "lanjutkan" kalau memang belum selesai. |
+| Jawabannya bilang sesuatu ditolak | Izinnya tidak mengizinkan. Ubah **Izin** di [pengaturan](pengaturan.md#izin). |
+| Claude menolak hampir semuanya, padahal izinnya **Otomatis** | Mode otomatisnya tidak tersedia. Perbarui dengan `claude update`. Di akun organisasi, admin bisa mematikannya. |
+| Hanya bicara, tidak mengerjakan | Modelnya terlalu kecil atau tidak pandai memakai alat. Pilih model yang lebih mampu. |
+
+## Pengaturan
+
+| Pesan | Penyebab dan solusi |
+| :--- | :--- |
+| "Isi dulu API key …" | Layanan itu belum punya kunci atau login. |
+| "Pilih dulu modelnya" | Selain Claude, modelnya harus dipilih. |
+| "Butuh opencode, lihat README" | Selain Claude, semua layanan memakai opencode. [Pasang dulu](instalasi.md#menyiapkan-otaknya). |
+| "Daftarnya gagal dimuat" | Klik untuk mengulang. Kalau tetap gagal, jalankan `opencode models` di terminal untuk melihat penyebabnya. |
+| "API key-nya gagal disimpan" | Folder `~/.config/nochi` tidak bisa ditulis. Periksa pemilik dan ruang disknya. |
+
+## Suara Nochi
+
+| Gejala | Solusi |
+| :--- | :--- |
+| Jawaban hanya ditulis | Pilih suara di pengaturan. Pesan galat memang tidak dibacakan. |
+| Tetap tidak ada suara | Lihat [menguji suara](#menguji-suara). |
+| Terlalu pelan | Volumenya mengikuti volume komputer. |
+
+## Slot file
+
+| Pesan | Penyebab dan solusi |
+| :--- | :--- |
+| "Perutku penuh, keluarkan satu dulu" | Kelima slot terisi. Kosongkan salah satu dengan ✕. |
+| "Itu sudah ada di perutku" | File itu sudah dititipkan. |
+| "Gambarnya nggak sampai" | Browser tidak mengirim gambarnya. Coba tarik sekali lagi, atau simpan dulu gambarnya. |
+| "Aslinya hilang" | File aslinya sudah dipindah, diganti namanya, atau dihapus. |
+| Tidak ada reaksi saat ditarik | Yang ditarik bukan file atau gambar, misalnya link atau tab browser. |
+
+## Memeriksa sendiri
+
+### Melihat log
+
+```bash
+caelestia shell -l
+```
+
+Baris yang menyebut `Notch.qml`, `Agent.qml`, atau berkas Nochi lainnya adalah milik Nochi. Tanpa caelestia CLI, pakai `qs -c caelestia log`.
+
+### Menguji mikrofon
+
+```bash
+pw-record --rate 16000 --channels 1 /tmp/tes.wav     # bicara, lalu Ctrl+C
+pw-play /tmp/tes.wav
+```
+
+Kalau tidak terdengar apa-apa, pilih masukan yang benar di `pavucontrol` atau pengaturan suara caelestia. Kalau terdengar, uji penyalinnya dari folder Nochi:
+
+```bash
+stt/whisper-cli -m stt/ggml-large-v3-turbo-q5_0.bin -l id -nt -np -f /tmp/tes.wav
+```
+
+### Menguji suara
+
+Dari folder Nochi:
+
+```bash
+echo "Halo, ini suaraku." | tts/suara tts F2 1.1 "pw-cat --playback --raw --channels 2 --rate 44100 -"
+```
+
+### Menguji AI tanpa mikrofon
+
+```bash
+caelestia shell nochi ask "Halo, kamu bisa apa aja?"
+caelestia shell nochi state
+```
+
+### Menguji kode Nochi
+
+```bash
+./check.sh
+```
+
+Butuh `ffmpeg`. Kalau semua barisnya "ok", kode Nochi baik-baik saja dan masalahnya ada di layanan, mikrofon, atau caelestia.
+
+## Masih buntu?
+
+[Buat issue](https://github.com/Raditt10/nochi/issues/new/choose) dan sertakan bagian log yang relevan. Hapus dulu API key dan hal pribadi dari log itu.

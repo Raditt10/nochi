@@ -1,0 +1,299 @@
+Nochi's part of the caelestia shell (https://github.com/caelestia-dots/shell), made for v2.6.0.
+SPDX-License-Identifier: GPL-3.0-only, like caelestia itself. install.sh fills in @NOCHI@, the folder of this project.
+
+diff --git a/modules/drawers/ContentWindow.qml b/modules/drawers/ContentWindow.qml
+index 3ca00146..5989c76f 100644
+--- a/modules/drawers/ContentWindow.qml
++++ b/modules/drawers/ContentWindow.qml
+@@ -60,7 +60,7 @@ StyledWindow {
+     name: "drawers"
+     WlrLayershell.exclusionMode: ExclusionMode.Ignore
+     WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (specialWs && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
+-    WlrLayershell.keyboardFocus: screenState.launcher || screenState.session ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
++    WlrLayershell.keyboardFocus: panels.nochi.keyboardFocus || (screenState.launcher || screenState.session ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None)
+ 
+     mask: hasFullscreen ? emptyRegion : regions
+ 
+@@ -173,6 +173,12 @@ StyledWindow {
+             deformAmount: 0.1
+         }
+ 
++        PanelBg {
++            id: nochiBg
++
++            panel: panels.nochi
++        }
++
+         PanelBg {
+             id: launcherBg
+ 
+@@ -265,6 +271,9 @@ StyledWindow {
+             dashboard.transform: Matrix4x4 {
+                 matrix: dashBg.deformMatrix
+             }
++            nochi.transform: Matrix4x4 {
++                matrix: nochiBg.deformMatrix
++            }
+             launcher.transform: Matrix4x4 {
+                 matrix: launcherBg.deformMatrix
+             }
+diff --git a/modules/drawers/Panels.qml b/modules/drawers/Panels.qml
+index 28a03564..b9ece84e 100644
+--- a/modules/drawers/Panels.qml
++++ b/modules/drawers/Panels.qml
+@@ -5,6 +5,7 @@ import qs.components
+ import qs.modules.bar as Bar
+ import qs.modules.dashboard as Dashboard
+ import qs.modules.launcher as Launcher
++import qs.modules.nochi as Nochi
+ import qs.modules.notifications as Notifications
+ import qs.modules.osd as Osd
+ import qs.modules.session as Session
+@@ -28,6 +29,7 @@ Item {
+     readonly property alias sessionWrapper: sessionWrapper
+     readonly property alias launcher: launcher
+     readonly property alias dashboard: dashboard
++    readonly property alias nochi: nochi
+     readonly property alias popouts: popoutsWrapper.content
+     readonly property alias popoutsWrapper: popoutsWrapper
+     readonly property alias utilities: utilities
+@@ -107,6 +109,17 @@ Item {
+         anchors.bottom: parent.bottom
+     }
+ 
++    Nochi.Wrapper {
++        id: nochi
++
++        screen: root.screen
++        screenState: root.screenState
++        fullscreen: root.bar.fullscreen
++
++        anchors.horizontalCenter: parent.horizontalCenter
++        anchors.top: parent.top
++    }
++
+     Dashboard.Wrapper {
+         id: dashboard
+ 
+diff --git a/modules/drawers/Regions.qml b/modules/drawers/Regions.qml
+index 47ad0680..e83c2ba1 100644
+--- a/modules/drawers/Regions.qml
++++ b/modules/drawers/Regions.qml
+@@ -27,6 +27,12 @@ Region {
+         height: panel.height * (1 - root.panels.dashboard.offsetScale) + root.borderThickness
+     }
+ 
++    R {
++        panel: root.panels.nochi
++        y: 0
++        height: panel.height * (1 - root.panels.nochi.offsetScale) + root.borderThickness
++    }
++
+     R {
+         panel: root.panels.launcher
+         y: root.win.height - height
+diff --git a/modules/nexus/pages/panels/UtilitiesPanel.qml b/modules/nexus/pages/panels/UtilitiesPanel.qml
+index e1dbf2d6..d51c9bb0 100644
+--- a/modules/nexus/pages/panels/UtilitiesPanel.qml
++++ b/modules/nexus/pages/panels/UtilitiesPanel.qml
+@@ -149,6 +149,14 @@ PageBase {
+             onToggled: root.setToggleOn("dnd", checked)
+         }
+ 
++        ToggleRow {
++            text: "Nochi"
++            subtext: Tr.tr("Turn the voice assistant notch on or off")
++            disabled: !Config.utilities.cards.quickToggles
++            checked: root.isToggleOn("nochi")
++            onToggled: root.setToggleOn("nochi", checked)
++        }
++
+         ToggleRow {
+             last: true
+             text: Tr.tr("VPN")
+diff --git a/modules/nochi/Wrapper.qml b/modules/nochi/Wrapper.qml
+new file mode 100644
+index 00000000..fea779b4
+--- /dev/null
++++ b/modules/nochi/Wrapper.qml
+@@ -0,0 +1,90 @@
++import QtQuick
++import Quickshell
++import Quickshell.Wayland
++import Caelestia.Config
++import qs.components
++import qs.components.containers
++import qs.services
++
++// Hangs the voice assistant from the top border. Its code is a separate project, loaded by path,
++// so a mistake in it cannot stop the shell from starting.
++Item {
++    id: root
++
++    required property ShellScreen screen
++    required property ScreenState screenState
++    required property bool fullscreen
++
++    // shortcut: only on the first screen, follow the focused one when there are more. Unplugging that screen ends a running task
++    readonly property bool wanted: Nochi.enabled && screen === Screens.screens[0]
++    readonly property bool busy: content.item?.busy ?? false
++    readonly property bool listening: content.item?.phase === "listen"
++    readonly property int keyboardFocus: content.item && !fullscreen ? content.item.keyboardFocus : WlrKeyboardFocus.None
++
++    // Once switched off it stays until its task has stopped, unloading it earlier would leave commands running
++    readonly property bool shouldBeActive: (wanted || busy) && !screenState.dashboard && !fullscreen
++    property real offsetScale: shouldBeActive ? 0 : 1
++
++    onWantedChanged: {
++        if (!wanted)
++            content.item?.cancel();
++    }
++    onListeningChanged: {
++        if (listening)
++            screenState.dashboard = screenState.launcher = false;
++    }
++
++    visible: offsetScale < 1
++    anchors.topMargin: (-implicitHeight - 5) * offsetScale
++    implicitWidth: content.implicitWidth
++    implicitHeight: content.implicitHeight
++    opacity: 1 - offsetScale
++
++    Behavior on offsetScale {
++        Anim {}
++    }
++
++    Loader {
++        id: content
++
++        parent: overlay.item?.slot ?? root
++        active: root.wanted || root.busy || root.visible
++        Component.onCompleted: setSource("file://@NOCHI@/Notch.qml", {
++            colours: Qt.binding(() => Colours.palette)
++        })
++    }
++
++    // The frame stays below fullscreen windows, so there a notch with something to show gets its own window
++    LazyLoader {
++        id: overlay
++
++        active: root.fullscreen && !(content.item?.resting ?? true)
++
++        StyledWindow {
++            readonly property alias slot: slot
++
++            name: "nochi"
++            screen: root.screen
++            WlrLayershell.layer: WlrLayer.Overlay
++            WlrLayershell.exclusionMode: ExclusionMode.Ignore
++            WlrLayershell.keyboardFocus: content.item?.keyboardFocus ?? WlrKeyboardFocus.None
++            anchors.top: true
++            implicitWidth: 600
++            implicitHeight: 420
++            mask: Region {
++                item: slot
++            }
++
++            StyledRect {
++                id: slot
++
++                anchors.horizontalCenter: parent.horizontalCenter
++                implicitWidth: content.implicitWidth
++                implicitHeight: content.implicitHeight
++                color: Colours.palette.m3surface
++                bottomLeftRadius: Tokens.rounding.extraLarge
++                bottomRightRadius: Tokens.rounding.extraLarge
++            }
++        }
++    }
++}
+diff --git a/modules/utilities/cards/Toggles.qml b/modules/utilities/cards/Toggles.qml
+index 6cf1669c..eb91dc48 100644
+--- a/modules/utilities/cards/Toggles.qml
++++ b/modules/utilities/cards/Toggles.qml
+@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
+ import QtQuick.Layouts
++import QtQuick.Shapes
+ import Quickshell.Bluetooth
+ import Caelestia.Components
+ import Caelestia.Config
+@@ -145,6 +146,44 @@ StyledRect {
+                         onClicked: PersistentState.doNotDisturb = !PersistentState.doNotDisturb
+                     }
+                 }
++                DelegateChoice {
++                    roleValue: "nochi"
++                    delegate: Toggle {
++                        id: nochi
++
++                        checked: Nochi.enabled
++                        onClicked: Nochi.enabled = !Nochi.enabled
++
++                        // Its eyes and mouth, on the 24 unit grid of the icon font
++                        Shape {
++                            anchors.centerIn: parent
++                            width: 24
++                            height: 24
++                            scale: nochi.font.pixelSize / 24
++                            preferredRendererType: Shape.CurveRenderer
++
++                            ShapePath {
++                                strokeWidth: -1
++                                fillColor: nochi.label.color
++
++                                PathSvg {
++                                    path: "M 5.8 8.2 a 2.2 4.1 0 1 1 4.4 0 a 2.2 4.1 0 1 1 -4.4 0 Z M 13.8 8.2 a 2.2 4.1 0 1 1 4.4 0 a 2.2 4.1 0 1 1 -4.4 0 Z"
++                                }
++                            }
++
++                            ShapePath {
++                                strokeWidth: 2.2
++                                strokeColor: nochi.label.color
++                                fillColor: "transparent"
++                                capStyle: ShapePath.RoundCap
++
++                                PathSvg {
++                                    path: "M 4 15.4 C 5.6 20 18.4 20 20 15.4"
++                                }
++                            }
++                        }
++                    }
++                }
+                 DelegateChoice {
+                     roleValue: "vpn"
+                     delegate: Toggle {
+diff --git a/services/Nochi.qml b/services/Nochi.qml
+new file mode 100644
+index 00000000..4d398184
+--- /dev/null
++++ b/services/Nochi.qml
+@@ -0,0 +1,27 @@
++pragma Singleton
++
++import QtQuick
++import Quickshell
++import Quickshell.Io
++import qs.utils
++
++// On/off switch of the voice assistant notch, see modules/nochi
++Singleton {
++    property alias enabled: saved.enabled
++
++    Component.onCompleted: file.waitForJob() // else a notch that is off shows up for a moment at login
++
++    FileView {
++        id: file
++
++        path: `${Paths.state}/nochi.json`
++        printErrors: false
++        onAdapterUpdated: writeAdapter()
++
++        JsonAdapter {
++            id: saved
++
++            property bool enabled: true
++        }
++    }
++}

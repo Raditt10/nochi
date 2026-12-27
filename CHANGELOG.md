@@ -1,0 +1,23 @@
+# Changelog
+
+Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
+
+## [1.0.0] - 2026-12-27
+
+Rilis publik pertama, untuk caelestia shell v2.6.0.
+
+### Ditambahkan
+- Notch asisten suara di bingkai caelestia: klik atau `Super+A`, bicara, dan tugasnya langsung dikerjakan tanpa langkah konfirmasi.
+- Ucapan disalin di komputer sendiri oleh whisper.cpp, dengan Vulkan kalau tersedia. Rekaman dihapus setelah disalin, dan keheningan tidak pernah dikirim ke AI.
+- Jawaban dibacakan di komputer sendiri oleh Supertonic 3, dengan sepuluh pilihan suara. Angka, jam, harga, dan link dibaca seperti orang mengucapkannya.
+- Claude lewat Claude Code, serta ChatGPT, Gemini, OpenRouter, lebih dari 300 layanan lain, dan server sendiri lewat opencode.
+- Halaman pengaturan untuk layanan, API key, model, izin, dan suara. Setelah disimpan, Nochi menyapa lewat model itu untuk memastikan semuanya tersambung.
+- Empat tingkat izin yang diingat untuk tiap layanan: akses penuh, otomatis, edit file, dan rencana saja.
+- Lima slot untuk menitipkan file, folder, dan gambar dari browser dengan tarik dan lepas. File asli tidak pernah disentuh.
+- Wajah dengan delapan ekspresi. Telinga, mata, dan mulutnya bergerak mengikuti keadaan.
+- Tombol di quick toggles caelestia untuk menyalakan dan mematikan Nochi.
+- Perintah `talk`, `ask`, dan `state` untuk terminal dan skrip.
+- `install.sh` yang mencocokkan sidik jari setiap unduhan dan aman dijalankan berulang kali, serta `uninstall.sh` yang mengembalikan caelestia seperti semula.
+- Panduan lengkap berbahasa Indonesia di `docs/panduan/`.
+
+[1.0.0]: https://github.com/Raditt10/nochi/releases/tag/v1.0.0

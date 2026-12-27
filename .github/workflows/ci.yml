@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Jalankan ShellCheck
+        run: |
+          shellcheck --version
+          shellcheck check.sh install.sh uninstall.sh
+
+  patch:
+    name: Sambungan ke caelestia
+    runs-on: ubuntu-latest
+    env:
+      CAELESTIA: v2.6.0
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pasang lalu cabut
+        run: |
+          shell=~/.config/quickshell/caelestia
+          git clone --depth 1 -b "$CAELESTIA" https://github.com/caelestia-dots/shell "$shell"
+          sed "s#@NOCHI@#$PWD#" caelestia.patch | patch -d "$shell" -p1
+          ./uninstall.sh
+          test -z "$(git -C "$shell" status --porcelain)"
+
+  check:
+    name: Tes (Arch Linux)
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    steps:
+      - name: Pasang Quickshell
+        run: pacman -Syu --noconfirm --needed quickshell jq ffmpeg
+      - uses: actions/checkout@v7
+      - name: Jalankan tes
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          useradd -m tamu
+          chown -R tamu .
+          su tamu -c 'XDG_RUNTIME_DIR=$(mktemp -d) ./check.sh'

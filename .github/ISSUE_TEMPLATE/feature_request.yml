@@ -1,0 +1,15 @@
+name: ✨ Usulan fitur
+description: Ide untuk membuat Nochi lebih bermanfaat
+labels: [enhancement]
+body:
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Masalah apa yang ingin diselesaikan?
+    validations:
+      required: true
+  - type: textarea
+    id: usulan
+    attributes:
+      label: Usulan solusi
+      description: Bagaimana sebaiknya cara kerja atau tampilannya?
