@@ -211,7 +211,7 @@ Scope {
             ...(root.session ? ["--session", root.session] : [])]
 
         workingDirectory: root.home
-        // Twice, because restarting caelestia kills its processes outright. That hits the first one, and the second cleans up.
+        // Twice, because restarting the shell kills its processes outright. That hits the first one, and the second cleans up.
         command: [...leash, ...leash, ...(root.provider === "claude" ? claude : opencode)]
         environment: ({
             PATH: `${root.home}/.local/bin:${root.home}/.opencode/bin:${Quickshell.env("PATH")}`, // where their installers put them, a shell started at login may not look there

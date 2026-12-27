@@ -14,13 +14,13 @@ Semua yang perlu kamu tahu tentang **Nochi**, dari memasang sampai mengubah isin
 | [2. Penggunaan](penggunaan.md) | Bicara, membaca jawaban, menitipkan file, saklar, dan perintah terminal |
 | [3. Pengaturan](pengaturan.md) | Layanan AI, API key, model, izin, suara, dan isi `settings.json` |
 | [4. Keamanan dan privasi](keamanan.md) | Apa yang dikirim ke luar, batas tiap izin, dan cara menyimpan kunci |
-| [5. Cara kerja](cara-kerja.md) | Alur dari suara sampai jawaban, isi tiap berkas, dan sambungan ke caelestia |
+| [5. Cara kerja](cara-kerja.md) | Alur dari suara sampai jawaban, isi tiap berkas, dan sambungan ke desktop |
 | [6. Kustomisasi](kustomisasi.md) | Sifat, wajah, suara, bahasa, dan aturan |
 | [7. Pemecahan masalah](masalah.md) | Pesan galat, penyebab, dan solusinya |
 
 ## Mulai cepat
 
-Untuk yang sudah memakai caelestia v2.6.0 di `~/.config/quickshell/caelestia` dan sudah masuk ke Claude Code:
+Untuk yang sudah memasang [paketnya](instalasi.md#paket-yang-dibutuhkan) dan sudah masuk ke Claude Code:
 
 ```bash
 git clone https://github.com/Raditt10/nochi.git ~/nochi
@@ -28,4 +28,4 @@ cd ~/nochi
 ./install.sh --projects ~/Projects
 ```
 
-Muat ulang caelestia dengan `Ctrl+Super+Alt+R`, klik notch di tengah atas layar, lalu coba bilang: "Halo, kamu bisa apa aja?"
+Nyalakan Nochi dari menu aplikasi (atau muat ulang dengan `Ctrl+Super+Alt+R` di caelestia), klik notch di tengah atas layar, lalu coba bilang: "Halo, kamu bisa apa aja?"

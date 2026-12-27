@@ -1,5 +1,5 @@
 #!/bin/bash
-# Takes Nochi out of the caelestia shell again. The user's own data only goes with --purge, and into the trash.
+# Takes Nochi out of the desktop, or the caelestia shell, again. The user's own data only goes with --purge, and into the trash.
 set -euo pipefail
 
 here=$(dirname "$(realpath "$0")")
@@ -12,7 +12,12 @@ case ${1:-} in
 esac
 
 wrapper=$shell/modules/nochi/Wrapper.qml
-if [ -e "$wrapper" ]; then
+app=${XDG_DATA_HOME:-$HOME/.local/share}/applications/nochi.desktop
+if [ -e "$app" ]; then
+    "$here/nochi" stop > /dev/null 2>&1 || true # not running
+    rm -f "$app" "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/nochi.desktop"
+    echo "Nochi dimatikan dan dicabut dari menu aplikasi dan login. Hapus juga pintasan keyboard yang kamu buat."
+elif [ -e "$wrapper" ]; then
     folder=$(sed -n 's#.*"file://\(.*\)/Notch.qml".*#\1#p' "$wrapper")
     changes=$(sed "s#@NOCHI@#$folder#" "$here/caelestia.patch")
     patch -d "$shell" -p1 -R --dry-run <<< "$changes" > /dev/null || die "bagian Nochi di caelestia sudah berubah, jadi tidak ada yang dicabut."
@@ -20,7 +25,7 @@ if [ -e "$wrapper" ]; then
     rmdir "$shell/modules/nochi" 2> /dev/null || true
     echo "Nochi dicabut dari caelestia. Muat ulang dengan Ctrl+Super+Alt+R, lalu hapus pintasan Super+A dari ~/.config/caelestia."
 else
-    echo "Nochi tidak terpasang di $shell."
+    echo "Nochi tidak terpasang."
 fi
 
 [ "${1:-}" != --purge ] || for data in "$HOME/.config/nochi" "$HOME/.local/share/nochi"; do

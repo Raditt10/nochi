@@ -1,6 +1,6 @@
 # 6. Kustomisasi
 
-Semua kode Nochi ada di folder tempat kamu memasangnya. Setelah mengubah sesuatu, tekan `Ctrl+Super+Alt+R` untuk memuat ulang caelestia, dan jalankan `./check.sh` untuk memastikan tidak ada yang rusak.
+Semua kode Nochi ada di folder tempat kamu memasangnya. Setelah mengubah sesuatu, matikan dan nyalakan lagi Nochi (atau tekan `Ctrl+Super+Alt+R` di caelestia), dan jalankan `./check.sh` untuk memastikan tidak ada yang rusak.
 
 Perubahanmu bisa bentrok dengan `git pull`. Simpan dulu dengan `git stash`, atau buat *fork* sendiri.
 
@@ -36,7 +36,7 @@ Wajahnya digambar dengan kode di `Face.qml`, tanpa gambar.
 | Ukuran mata di tiap ekspresi | `open` di `Eye` |
 | Kemiringan kepala | `tilt` di `body` |
 
-Warnanya mengikuti tema caelestia: `accent` dan `accent2` di `Notch.qml` memakai warna primer dan tersiernya.
+`accent` dan `accent2` di `Notch.qml` memakai warna primer dan tersier dari `colours`. Di caelestia, warna itu mengikuti tema. Di desktop lain, isinya ada di `shell.qml`.
 
 ## Perintah yang ditolak
 
@@ -62,7 +62,7 @@ Misalnya, tambahkan `"docker system prune*"` supaya AI tidak bisa membersihkan D
 
 ## Pintasan
 
-Ganti `SUPER + A` di `hypr-user.conf` atau `hypr-user.lua` dengan kombinasi lain. Nama pintasannya tetap `caelestia:nochi`.
+Ganti tombolnya di [tempat kamu membuatnya](instalasi.md#pintasan-keyboard). Di caelestia, ganti `SUPER + A` di `hypr-user.conf` atau `hypr-user.lua` dengan kombinasi lain. Nama pintasannya tetap `caelestia:nochi`.
 
 ## Layanan di baris utama
 

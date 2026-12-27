@@ -2,6 +2,15 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Nochi berjalan di desktop selain caelestia: Hyprland dengan bar apa pun, Sway, KDE Plasma, GNOME, dan X11. Pemasang mengenali sendiri desktopnya, dan `--mandiri` memaksanya berjalan di luar caelestia.
+- Perintah `nochi` untuk menyalakan, mematikan, dan mengirim perintah, serta ikon di menu aplikasi.
+
+### Diubah
+- Tombol di quick toggles caelestia sekarang bergambar Nochi yang berkedip. Kalau Nochi sudah terpasang di caelestia, jalankan `./uninstall.sh` **sebelum** `git pull`, lalu `./install.sh`.
+
 ## [1.0.0] - 2026-12-27
 
 Rilis publik pertama, untuk caelestia shell v2.6.0.

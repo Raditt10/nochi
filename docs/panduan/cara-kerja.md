@@ -51,7 +51,7 @@ Hanya kotak Claude Code dan opencode yang berhubungan dengan internet. Sisanya b
 
 Di kedua program, API key hanya dirujuk lewat alamat berkasnya. Jadi kuncinya tidak terlihat di daftar proses.
 
-**Menghentikan tugas.** AI dan program yang dijalankannya dibungkus `setpriv --pdeathsig TERM` dua lapis. Lapis pertama ikut mati kalau caelestia ditutup paksa. Lapis kedua lalu membereskan semua proses di bawahnya. Karena itu tidak ada tugas yang tertinggal di belakang layar.
+**Menghentikan tugas.** AI dan program yang dijalankannya dibungkus `setpriv --pdeathsig TERM` dua lapis. Lapis pertama ikut mati kalau Nochi atau caelestia ditutup paksa. Lapis kedua lalu membereskan semua proses di bawahnya. Karena itu tidak ada tugas yang tertinggal di belakang layar.
 
 **Kalau layanan bermasalah.** Tiap layanan menulis pesan galatnya sendiri-sendiri. `reason()` menerjemahkannya menjadi satu kalimat yang jelas, misalnya kunci ditolak, kuota habis, atau tidak ada internet. opencode mencoba lagi tanpa batas, jadi Nochi menyerah setelah 60 detik tanpa kabar.
 
@@ -67,6 +67,17 @@ Model pendengaran dan suara hanya dimuat selama dipakai. Saat Nochi diam, RAM ya
 ## Slot file
 
 `Shelf.qml` menyimpan lima alamat file di `~/.local/share/nochi/shelf.json`. Isi filenya tidak disalin, kecuali gambar dari browser, karena gambar itu memang belum punya file. Pratinjaunya dibuat `ffmpeg` dalam proses terpisah.
+
+## Jendelanya
+
+Isi notch, `Notch.qml`, tidak tahu di desktop mana ia berada. Yang menempatkannya di layar ada dua:
+
+- **`shell.qml`** di desktop biasa. Ia membuka panel di tengah atas layar lewat layer-shell, atau sebagai jendela *dock* di X11, dan membawa warnanya sendiri. Hanya bentuk notch-nya yang menerima klik.
+- **`caelestia.patch`** di caelestia, lihat di bawah.
+
+`nochi` adalah skrip kecil yang menyalakan `shell.qml` dan meneruskan perintah `talk`, `ask`, `state`, dan `stop`. GNOME, Cinnamon, dan Pantheon tidak menyediakan layer-shell, jadi di sana skrip ini menjalankan Nochi sebagai program X11 lewat XWayland.
+
+`prompt.md` memberi AI cara mengendalikan jendela di tiap desktop.
 
 ## Sambungan ke caelestia
 
@@ -86,7 +97,7 @@ Kode Nochi sendiri tidak masuk ke caelestia. `Wrapper.qml` memuatnya lewat alama
 
 ## Keadaan dalam JSON
 
-`caelestia shell nochi state` mencetak satu baris JSON, berguna untuk skrip dan status bar:
+`./nochi state` (di caelestia: `caelestia shell nochi state`) mencetak satu baris JSON, berguna untuk skrip dan status bar:
 
 | Kunci | Isi |
 | :--- | :--- |
@@ -103,7 +114,7 @@ Kode Nochi sendiri tidak masuk ke caelestia. `Wrapper.qml` memuatnya lewat alama
 
 - perintah, perintah lanjutan, dan pesan galat di kedua mesin,
 - keheningan tidak pernah dikirim ke AI,
-- tugas benar-benar berhenti saat caelestia dimuat ulang atau crash,
+- tugas benar-benar berhenti saat Nochi dimuat ulang atau crash,
 - batas tiap izin,
 - API key hanya bisa dibaca pemiliknya,
 - slot tidak pernah mengubah file asli.

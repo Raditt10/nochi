@@ -4,25 +4,20 @@
 
 | | Wajib | Opsional |
 | :--- | :--- | :--- |
-| Desktop | Hyprland dengan [caelestia shell](https://github.com/caelestia-dots/shell) **v2.6.0** | |
+| Desktop | Wayland dengan layer-shell (Hyprland, Sway, KDE Plasma, dan lainnya), GNOME, atau X11 | [caelestia shell](https://github.com/caelestia-dots/shell) **v2.6.0**, supaya Nochi menyatu di bingkainya |
+| Penggambar | [Quickshell](https://quickshell.org) | |
 | Prosesor | x86_64 atau aarch64 | Kartu grafis dengan Vulkan, supaya transkripsi lebih cepat |
 | Ruang disk | Sekitar 1 GB untuk model suara | |
-| RAM | Hampir nol saat diam, sekitar 1 GB selama menyalin ucapan, sekitar 460 MB selama bicara | |
+| RAM | Sekitar 80 sampai 130 MB saat diam (hampir nol di caelestia), sekitar 1 GB selama menyalin ucapan, sekitar 460 MB selama bicara | |
 | Suara | PipeWire dan mikrofon | |
 | AI | [Claude Code](https://claude.com/product/claude-code) atau [opencode](https://opencode.ai) | Keduanya, kalau mau berganti-ganti layanan |
-
-caelestia v2.6.0 sendiri membutuhkan Qt 6.11 atau lebih baru.
-
-### Kenapa harus v2.6.0?
-
-Nochi digambar sebagai bagian dari bingkai caelestia, jadi ada beberapa baris yang ditambahkan ke kode caelestia. Baris-baris itu harus cocok dengan versinya. `caelestia-shell-git` dan rilis lain menyusun bagian itu secara berbeda, sehingga pemasang akan menolak dan tidak mengubah apa pun.
 
 ## Paket yang dibutuhkan
 
 **Arch Linux**
 
 ```bash
-sudo pacman -S --needed base-devel git cmake curl jq pipewire-audio ffmpeg
+sudo pacman -S --needed quickshell base-devel git cmake curl jq pipewire-audio ffmpeg
 ```
 
 **Ubuntu dan Debian**
@@ -31,7 +26,9 @@ sudo pacman -S --needed base-devel git cmake curl jq pipewire-audio ffmpeg
 sudo apt install build-essential git cmake curl jq patch pipewire-bin libglib2.0-bin ffmpeg
 ```
 
-`ffmpeg` hanya dipakai untuk membuat pratinjau gambar di slot file. Font dan ikon yang dipakai Nochi sudah ikut terpasang bersama caelestia.
+`ffmpeg` hanya dipakai untuk membuat pratinjau gambar di slot file.
+
+**Quickshell** ada di gudang resmi Arch, Debian testing, dan Fedora Rawhide dengan nama paket `quickshell`. Untuk Ubuntu, Fedora, openSUSE, Nix, Gentoo, dan Guix, ikuti [petunjuk Quickshell](https://quickshell.org/docs/guide/install-setup). Lewati bagian ini kalau kamu memakai caelestia, karena Quickshell sudah ada.
 
 ## Menyiapkan otaknya
 
@@ -53,6 +50,54 @@ opencode auth login          # atau tempel API key nanti di pengaturan Nochi
 
 ## Memasang Nochi
 
+```bash
+git clone https://github.com/Raditt10/nochi.git ~/nochi
+cd ~/nochi
+./install.sh --projects ~/Projects
+```
+
+| Opsi | Arti |
+| :--- | :--- |
+| `--projects FOLDER` | Tempat proyek-proyekmu. Nochi jadi mengenali nama proyek saat kamu menyebutnya, dan boleh bekerja di sana. |
+| `--mandiri` | Berjalan di jendelanya sendiri walaupun ada caelestia, misalnya karena versi caelestia-mu belum didukung. |
+| `-h`, `--help` | Bantuan singkat. |
+
+Yang dikerjakan pemasang, semuanya tanpa `sudo`:
+
+1. Memeriksa paket yang dibutuhkan.
+2. Mengunduh model pendengaran dan suara, sekitar 930 MB. Sidik jari (SHA-256) setiap berkas dicocokkan, dan unduhan yang terputus bisa dilanjutkan.
+3. Membangun [whisper.cpp](https://github.com/ggml-org/whisper.cpp) dan program pembaca suara. Butuh beberapa menit.
+4. Memasang Nochi di menu aplikasi dan menyalakannya setiap login. Kalau caelestia ada, Nochi disambungkan ke sana.
+
+Pemasang aman dijalankan berulang kali. Yang sudah ada dan benar tidak diunduh atau dibangun lagi.
+
+### Menyalakan
+
+Buka **Nochi** dari menu aplikasi, atau jalankan `~/nochi/nochi &`. Dua mata kecil muncul di tengah atas layar.
+
+GNOME, KDE Plasma, Xfce, dan desktop lengkap lainnya menyalakannya sendiri setiap login. Sway, i3, labwc, Openbox, dan Hyprland tanpa uwsm biasanya tidak membaca `~/.config/autostart`, jadi tambahkan perintahnya di konfigurasi mereka, misalnya untuk Sway dan i3:
+
+```bash
+exec ~/nochi/nochi
+```
+
+### Pintasan keyboard
+
+Buat pintasan `Super+A`, atau tombol lain yang kamu suka, untuk perintah `~/nochi/nochi talk`:
+
+| Desktop | Tempatnya |
+| :--- | :--- |
+| GNOME | **Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts**. Tulis alamat lengkapnya, `/home/namamu/nochi/nochi talk`. `Super+A` sudah dipakai GNOME, jadi pilih yang lain, misalnya `Super+Z`. |
+| KDE Plasma | **System Settings → Keyboard → Shortcuts → Add New → Command or Script** |
+| Xfce | **Settings → Keyboard → Application Shortcuts** |
+| Hyprland | `bind = SUPER, A, exec, ~/nochi/nochi talk` |
+| Sway, i3 | `bindsym Mod4+a exec ~/nochi/nochi talk` |
+| niri | `Mod+A { spawn-sh "~/nochi/nochi talk"; }` |
+
+## Di caelestia shell
+
+Nochi digambar sebagai bagian dari bingkai caelestia, jadi ada beberapa baris yang ditambahkan ke kode caelestia. Baris-baris itu harus cocok dengan versinya, yaitu **v2.6.0**. `caelestia-shell-git` dan rilis lain menyusun bagian itu secara berbeda, sehingga pemasang akan menolak dan tidak mengubah apa pun. Di versi seperti itu, pakai `./install.sh --mandiri`.
+
 ### 1. Siapkan caelestia di folder pribadimu
 
 Lewati langkah ini kalau caelestia-mu sudah ada di `~/.config/quickshell/caelestia`.
@@ -64,29 +109,9 @@ mkdir -p ~/.config/quickshell
 cp -r /etc/xdg/quickshell/caelestia ~/.config/quickshell/
 ```
 
-### 2. Jalankan pemasang
+Lalu [jalankan pemasang](#memasang-nochi) seperti biasa.
 
-```bash
-git clone https://github.com/Raditt10/nochi.git ~/nochi
-cd ~/nochi
-./install.sh --projects ~/Projects
-```
-
-| Opsi | Arti |
-| :--- | :--- |
-| `--projects FOLDER` | Tempat proyek-proyekmu. Nochi jadi mengenali nama proyek saat kamu menyebutnya, dan boleh bekerja di sana. |
-| `-h`, `--help` | Bantuan singkat. |
-
-Yang dikerjakan pemasang, semuanya tanpa `sudo`:
-
-1. Memeriksa paket dan versi caelestia.
-2. Mengunduh model pendengaran dan suara, sekitar 930 MB. Sidik jari (SHA-256) setiap berkas dicocokkan, dan unduhan yang terputus bisa dilanjutkan.
-3. Membangun [whisper.cpp](https://github.com/ggml-org/whisper.cpp) dan program pembaca suara. Butuh beberapa menit.
-4. Menambahkan sambungan Nochi ke caelestia.
-
-Pemasang aman dijalankan berulang kali. Yang sudah ada dan benar tidak diunduh atau dibangun lagi.
-
-### 3. Pasang pintasan dan muat ulang
+### 2. Pasang pintasan dan muat ulang
 
 Tambahkan satu baris di `~/.config/caelestia`, sesuai jenis konfigurasi Hyprland-mu.
 
@@ -104,7 +129,7 @@ hl.bind("SUPER + A", hl.dsp.global("caelestia:nochi"))
 
 Tekan `Ctrl+Super+Alt+R` untuk memuat ulang caelestia. Dua mata kecil muncul di tengah atas layar.
 
-### 4. Tampilkan saklarnya (opsional)
+### 3. Tampilkan saklarnya (opsional)
 
 Supaya Nochi bisa dinyalakan dan dimatikan dari quick toggles, buka pengaturan caelestia, lalu **Panels → Utilities → Quick toggles → Nochi**.
 
@@ -131,11 +156,12 @@ rm stt/whisper-cli
 
 | Isi | Lokasi |
 | :--- | :--- |
-| Program dan model suara | Folder Nochi, di `stt/` dan `tts/` |
-| Sambungan | `~/.config/quickshell/caelestia`, tujuh berkas |
+| Program, model suara, dan font | Folder Nochi, di `stt/`, `tts/`, dan `fonts/` |
+| Menu aplikasi dan login | `nochi.desktop` di `~/.local/share/applications/` dan `~/.config/autostart/` |
+| Sambungan, hanya di caelestia | `~/.config/quickshell/caelestia`, tujuh berkas |
 | Pengaturan dan API key | `~/.config/nochi/` |
 | Daftar file titipan dan gambar dari browser | `~/.local/share/nochi/` |
-| Status saklar | `~/.local/state/caelestia/nochi.json` |
+| Status saklar, hanya di caelestia | `~/.local/state/caelestia/nochi.json` |
 
 ## Memperbarui Nochi
 
@@ -145,7 +171,7 @@ git pull
 ./install.sh
 ```
 
-Lalu muat ulang caelestia. Pengaturan, API key, dan file titipan tidak tersentuh. Kalau [CHANGELOG](../../CHANGELOG.md) menyebut perubahan pada sambungan ke caelestia, jalankan `./uninstall.sh` **sebelum** `git pull`.
+Lalu matikan dan nyalakan lagi Nochi, atau muat ulang caelestia. Pengaturan, API key, dan file titipan tidak tersentuh. Kalau [CHANGELOG](../../CHANGELOG.md) menyebut perubahan pada sambungan ke caelestia, jalankan `./uninstall.sh` **sebelum** `git pull`.
 
 ## Memperbarui caelestia
 
@@ -173,8 +199,8 @@ Kalau versi barunya belum didukung, pemasang akan bilang begitu dan caelestia te
 ## Mencopot
 
 ```bash
-./uninstall.sh           # cabut sambungannya, pengaturan tetap ada
+./uninstall.sh           # matikan dan cabut Nochi, pengaturan tetap ada
 ./uninstall.sh --purge   # sekalian pindahkan pengaturan, API key, dan slot file ke Sampah
 ```
 
-Setelah itu hapus baris pintasan Super+A, muat ulang caelestia, dan folder `~/nochi` boleh kamu hapus.
+Setelah itu hapus pintasan Super+A, muat ulang caelestia kalau kamu memakainya, dan folder `~/nochi` boleh kamu hapus.

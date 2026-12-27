@@ -5,8 +5,8 @@
 <p>
   <a href="https://github.com/Raditt10/nochi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Raditt10/nochi/ci.yml?branch=main&style=flat-square&label=CI" alt="Status CI" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-6f63c9?style=flat-square" alt="Lisensi Apache 2.0" /></a>
-  <img src="https://img.shields.io/badge/caelestia-v2.6.0-8f7bd6?style=flat-square" alt="Untuk caelestia v2.6.0" />
-  <img src="https://img.shields.io/badge/Hyprland-Wayland-b383cf?style=flat-square&logo=hyprland&logoColor=white" alt="Hyprland, Wayland" />
+  <img src="https://img.shields.io/badge/Linux-Wayland%20%26%20X11-b383cf?style=flat-square&logo=linux&logoColor=white" alt="Linux, Wayland dan X11" />
+  <img src="https://img.shields.io/badge/caelestia-v2.6.0-8f7bd6?style=flat-square" alt="Menyatu dengan caelestia v2.6.0" />
   <img src="https://img.shields.io/badge/suara-lokal-d58bc0?style=flat-square" alt="Suara diproses secara lokal" />
 </p>
 
@@ -23,7 +23,7 @@
 
 </div>
 
-**Nochi** adalah asisten suara yang tinggal di notch desktop Hyprland. Kamu klik, bicara, lalu AI pilihanmu langsung mengerjakannya di komputermu: membuka aplikasi, menjalankan proyek, merapikan file, sampai mencari di web. Begitu selesai, Nochi membacakan hasilnya.
+**Nochi** adalah asisten suara yang tinggal di notch desktop Linux. Kamu klik, bicara, lalu AI pilihanmu langsung mengerjakannya di komputermu: membuka aplikasi, menjalankan proyek, merapikan file, sampai mencari di web. Begitu selesai, Nochi membacakan hasilnya.
 
 <img src="./.github/demo.webp" alt="Nochi diklik, mendengarkan perintah, menyalinnya, mengerjakan langkah demi langkah, lalu membacakan jawabannya" width="100%" />
 
@@ -36,7 +36,8 @@
 | **Izin bertingkat** | Empat tingkat, dari hanya membaca sampai akses penuh, diingat untuk tiap layanan. |
 | **Suara tetap di komputermu** | Ucapanmu disalin dan jawabannya dibacakan secara lokal. Rekaman mikrofon tidak pernah dikirim ke mana pun. |
 | **Titip file** | Tarik sampai lima file ke Nochi dan ia memakannya. Tarik keluar lagi saat dibutuhkan. |
-| **Menyatu dengan caelestia** | Digambar sebagai bagian bingkai layar, warnanya ikut tema, dan punya saklar sendiri di quick toggles. |
+| **Jalan di banyak desktop** | Hyprland, Sway, KDE Plasma, GNOME, Xfce, dan [lainnya](#desktop-yang-didukung), bersama bar atau shell apa pun. |
+| **Menyatu dengan caelestia** | Di caelestia shell, Nochi digambar sebagai bagian bingkai layar, warnanya ikut tema, dan punya saklar sendiri di quick toggles. |
 | **Wajah yang hidup** | Telinga, mata, dan mulutnya mengikuti apa yang sedang terjadi. |
 
 <img src="./.github/wajah.webp" alt="Delapan ekspresi Nochi: siaga, mendengar, berpikir, bekerja, senang, bicara, waduh, dan tidur" width="100%" />
@@ -45,27 +46,21 @@
 
 Yang dibutuhkan:
 
-- **[caelestia shell](https://github.com/caelestia-dots/shell) v2.6.0** di Hyprland. Versi lain belum didukung.
+- **Linux** dengan salah satu [desktop yang didukung](#desktop-yang-didukung) dan PipeWire.
+- **[Quickshell](https://quickshell.org/docs/guide/install-setup)**, program yang menggambar Nochi. Di caelestia sudah ada.
 - **[Claude Code](https://claude.com/product/claude-code)** atau **[opencode](https://opencode.ai)** sebagai otaknya, cukup salah satu.
 - Ruang kosong sekitar 1 GB untuk model suara.
 
 **1. Pasang paket yang diperlukan.** Contoh untuk Arch Linux, distro lain ada di [panduan instalasi](./docs/panduan/instalasi.md#paket-yang-dibutuhkan):
 
 ```bash
-sudo pacman -S --needed base-devel git cmake curl jq pipewire-audio ffmpeg
+sudo pacman -S --needed quickshell base-devel git cmake curl jq pipewire-audio ffmpeg
 
 # Opsional, supaya transkripsi lebih cepat:
 sudo pacman -S --needed vulkan-headers vulkan-icd-loader spirv-headers shaderc
 ```
 
-**2. Kalau caelestia dipasang dari AUR,** salin dulu ke folder pribadimu, karena berkas milik paket tidak boleh diubah:
-
-```bash
-mkdir -p ~/.config/quickshell
-cp -r /etc/xdg/quickshell/caelestia ~/.config/quickshell/
-```
-
-**3. Pasang Nochi.** Ganti `~/Projects` dengan folder tempat proyek-proyekmu, atau hapus opsinya kalau tidak perlu:
+**2. Pasang Nochi.** Ganti `~/Projects` dengan folder tempat proyek-proyekmu, atau hapus opsinya kalau tidak perlu:
 
 ```bash
 git clone https://github.com/Raditt10/nochi.git ~/nochi
@@ -73,28 +68,33 @@ cd ~/nochi
 ./install.sh --projects ~/Projects
 ```
 
-**4. Tambahkan pintasan Super+A** di `~/.config/caelestia`, pilih yang sesuai dengan konfigurasi Hyprland-mu:
+**3. Nyalakan Nochi** dari menu aplikasi, lalu klik notch di tengah atas layar. Berikutnya ia menyala sendiri saat kamu login.
 
-```bash
-# hypr-user.conf
-bind = Super, A, global, caelestia:nochi
-```
+**4. Buat pintasan Super+A** di pengaturan keyboard desktopmu, untuk perintah `~/nochi/nochi talk`. Contoh untuk tiap desktop ada di [panduan](./docs/panduan/instalasi.md#pintasan-keyboard).
 
-```lua
--- hypr-user.lua
-hl.bind("SUPER + A", hl.dsp.global("caelestia:nochi"))
-```
-
-**5. Muat ulang caelestia** dengan `Ctrl+Super+Alt+R`, lalu klik notch di tengah atas layar.
+> [!NOTE]
+> **Memakai caelestia shell?** Pemasangnya mengenali caelestia dan memasang Nochi langsung di bingkainya. Langkah 3 dan 4 sedikit berbeda, ikuti [panduan untuk caelestia](./docs/panduan/instalasi.md#di-caelestia-shell).
 
 > [!IMPORTANT]
-> caelestia memuat Nochi dari folder `~/nochi`, jadi jangan dihapus. Kalau foldernya kamu pindah, jalankan `./install.sh` sekali lagi.
+> Nochi berjalan dari folder `~/nochi`, jadi jangan dihapus. Kalau foldernya kamu pindah, jalankan `./install.sh` sekali lagi.
 
 | Keperluan | Perintah |
 | :--- | :--- |
-| Memperbarui Nochi | `git pull && ./install.sh`, lalu muat ulang caelestia |
+| Memperbarui Nochi | `git pull && ./install.sh`, lalu matikan dan nyalakan lagi |
 | Mencopot | `./uninstall.sh` |
 | Mencopot beserta pengaturan dan API key | `./uninstall.sh --purge` |
+
+### Desktop yang didukung
+
+| Desktop | Keterangan |
+| :--- | :--- |
+| Hyprland, Sway, dan desktop wlroots lain | Menggantung di bawah bar yang ada, atau di tepi atas layar. |
+| KDE Plasma | Sama seperti di atas. |
+| GNOME | Menggantung di bawah bilah atas. Berjalan lewat XWayland, karena GNOME tidak menyediakan tempat untuk panel dari luar. |
+| Xfce, Openbox, i3, dan desktop X11 lain | Di tepi atas layar. |
+| [caelestia shell](https://github.com/caelestia-dots/shell) v2.6.0 | Menyatu dengan bingkai dan temanya. |
+
+Yang bisa dikerjakan AI terhadap jendela lain bergantung pada desktopnya. Membuka aplikasi, mengurus file, dan mencari di web jalan di mana saja, tapi GNOME di Wayland tidak mengizinkan program lain memindahkan jendela atau menekan tombol.
 
 ## Cara pakai
 
@@ -160,9 +160,9 @@ Nochi bekerja tanpa bertanya, jadi tentukan dulu seberapa jauh ia boleh bertinda
 | Bentuk dan gerak wajah | `Face.qml` |
 | Tinggi dan kecepatan suara | `pitch` dan `speed` di `Voice.qml` |
 | Perintah yang ditolak | `refused` di `Agent.qml` |
-| Warna | Ikut tema caelestia, tidak perlu diatur. |
+| Warna | `colours` di `shell.qml`. Di caelestia, warnanya ikut tema. |
 
-Tekan `Ctrl+Super+Alt+R` setelah mengubah kode. Selengkapnya, termasuk mengganti bahasa, ada di [panduan kustomisasi](./docs/panduan/kustomisasi.md).
+Setelah mengubah kode, matikan dan nyalakan lagi Nochi, atau tekan `Ctrl+Super+Alt+R` di caelestia. Selengkapnya, termasuk mengganti bahasa, ada di [panduan kustomisasi](./docs/panduan/kustomisasi.md).
 
 ## Pengembangan
 
@@ -179,6 +179,8 @@ nochi/
 ├── Logo.qml           # Logo layanan AI
 ├── IconButton.qml     # Tombol bulat
 ├── prompt.md          # Instruksi untuk AI
+├── nochi              # Menyalakan Nochi dan mengirim perintah ke Nochi
+├── shell.qml          # Jendela Nochi di desktop selain caelestia
 ├── caelestia.patch    # Sambungan ke caelestia shell
 ├── tts/src/           # Program pembaca suara
 ├── check.sh           # Tes, tanpa biaya dan tanpa AI sungguhan
@@ -191,7 +193,7 @@ Jalankan `./check.sh` sebelum mengirim perubahan. Alurnya dijelaskan di [cara ke
 
 | Gejala | Solusi |
 | :--- | :--- |
-| Notch tidak muncul | Muat ulang dengan `Ctrl+Super+Alt+R`. Kalau tetap tidak ada, jalankan `./install.sh` lagi. |
+| Notch tidak muncul | Jalankan `./nochi` dari terminal dan baca pesannya. Di caelestia, muat ulang dengan `Ctrl+Super+Alt+R`. |
 | Hilang setelah caelestia diperbarui | Pembaruan menimpa sambungannya. Lihat [memperbarui caelestia](./docs/panduan/instalasi.md#memperbarui-caelestia). |
 | "Aku nggak dengar apa-apa" | Pastikan mikrofon yang benar menjadi masukan bawaan dan tidak dibisukan. |
 | "Claude Code belum terpasang" | Pasang [Claude Code](https://claude.com/product/claude-code), atau pilih layanan lain di pengaturan. |

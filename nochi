@@ -1,0 +1,15 @@
+#!/bin/bash
+# Starts Nochi on a desktop without caelestia. With a word, tells the one that runs: talk, ask "…", state, stop
+here=$(dirname "$(realpath "$0")")
+qs=$(command -v qs || command -v quickshell) || { echo "Quickshell belum terpasang, lihat docs/panduan/instalasi.md." >&2; exit 1; }
+
+case ${1:-} in
+"")
+    # These have no layer-shell, the way to put a panel on a Wayland screen. As an X11 program it works there too.
+    [[ $XDG_CURRENT_DESKTOP != *@(GNOME|Cinnamon|Pantheon)* ]] || export QT_QPA_PLATFORM=xcb
+    # Started with & in a script it would ignore the signal that ends a recording
+    exec env --default-signal=INT "$qs" -p "$here" --no-duplicate
+    ;;
+stop) exec "$qs" -p "$here" kill ;;
+*) exec "$qs" -p "$here" ipc call nochi "$@" ;;
+esac

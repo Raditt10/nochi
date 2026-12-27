@@ -219,7 +219,7 @@ index 6cf1669c..eb91dc48 100644
  import Quickshell.Bluetooth
  import Caelestia.Components
  import Caelestia.Config
-@@ -145,6 +146,44 @@ StyledRect {
+@@ -145,6 +146,33 @@ StyledRect {
                          onClicked: PersistentState.doNotDisturb = !PersistentState.doNotDisturb
                      }
                  }
@@ -231,12 +231,12 @@ index 6cf1669c..eb91dc48 100644
 +                        checked: Nochi.enabled
 +                        onClicked: Nochi.enabled = !Nochi.enabled
 +
-+                        // Its eyes and mouth, on the 24 unit grid of the icon font
++                        // Nochi itself, winking: the head of its Face.qml, on the 48 unit grid there, with the eyes cut out
 +                        Shape {
 +                            anchors.centerIn: parent
-+                            width: 24
-+                            height: 24
-+                            scale: nochi.font.pixelSize / 24
++                            width: 48
++                            height: 44
++                            scale: nochi.font.pixelSize / 44
 +                            preferredRendererType: Shape.CurveRenderer
 +
 +                            ShapePath {
@@ -244,18 +244,7 @@ index 6cf1669c..eb91dc48 100644
 +                                fillColor: nochi.label.color
 +
 +                                PathSvg {
-+                                    path: "M 5.8 8.2 a 2.2 4.1 0 1 1 4.4 0 a 2.2 4.1 0 1 1 -4.4 0 Z M 13.8 8.2 a 2.2 4.1 0 1 1 4.4 0 a 2.2 4.1 0 1 1 -4.4 0 Z"
-+                                }
-+                            }
-+
-+                            ShapePath {
-+                                strokeWidth: 2.2
-+                                strokeColor: nochi.label.color
-+                                fillColor: "transparent"
-+                                capStyle: ShapePath.RoundCap
-+
-+                                PathSvg {
-+                                    path: "M 4 15.4 C 5.6 20 18.4 20 20 15.4"
++                                    path: "M 3.4 26 C 3.4 19 5.8 14.4 7.6 10.2 8.8 7 10 3.4 12 2.4 14 1.4 15.8 4.2 17.6 6.8 19 8.8 21 9.4 24 9.4 27 9.4 29 8.8 30.4 6.8 32.2 4.2 34 1.4 36 2.4 38 3.4 39.2 7 40.4 10.2 42.2 14.4 44.6 19 44.6 26 C 44.6 33.4 37.4 36 24 36 C 10.6 36 3.4 33.4 3.4 26 Z M 13 22.4 a 3.9 6.4 0 1 1 7.8 0 a 3.9 6.4 0 1 1 -7.8 0 Z M 24.8 23.8 Q 31 13.8 37.2 23.8 A 2 2 0 0 1 33.8 26 Q 31 21.4 28.2 26 A 2 2 0 0 1 24.8 23.8 Z M 3.4 29.4 C 4.4 36.2 12 38.7 24 38.7 C 36 38.7 43.6 36.2 44.6 29.4 C 45.4 38 37.4 42.2 24 42.2 C 10.6 42.2 2.6 38 3.4 29.4 Z"
 +                                }
 +                            }
 +                        }

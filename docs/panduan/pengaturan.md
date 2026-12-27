@@ -118,4 +118,4 @@ Semua pilihan di atas, kecuali API key, disimpan di `~/.config/nochi/settings.js
 | `voice` | `F1` sampai `F5`, `M1` sampai `M5`, atau `""` untuk tanpa suara. |
 | `projects` | Folder tempat proyek-proyekmu. Diisi oleh `./install.sh --projects FOLDER`, atau tulis sendiri di sini. |
 
-Kalau kamu mengubah berkas ini dengan editor, muat ulang caelestia dengan `Ctrl+Super+Alt+R`.
+Kalau kamu mengubah berkas ini dengan editor, matikan dan nyalakan lagi Nochi, atau tekan `Ctrl+Super+Alt+R` di caelestia.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs Nochi into this user's caelestia shell. Can be run again: what is there already and right is left alone.
+# Installs Nochi for this user, into the caelestia shell or on its own for every other desktop. Can be run again: what is there already and right is left alone.
 set -euo pipefail
 
 here=$(dirname "$(realpath "$0")")
@@ -9,16 +9,19 @@ build=$here/.build # not in /tmp, which can be memory
 whisper=v1.9.6
 onnxruntime=1.32.0
 projects=
+alone=
 
 say() { printf '\033[1;35m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31mGagal:\033[0m %s\n' "$*" >&2; exit 1; }
 usage() {
     cat <<'E2'
-Memasang Nochi ke caelestia shell. Aman dijalankan berulang kali.
+Memasang Nochi. Kalau ada caelestia shell, Nochi menyatu di bingkainya. Kalau tidak, Nochi berjalan sendiri
+di desktop apa pun. Aman dijalankan berulang kali.
 
-  ./install.sh [--projects FOLDER]
+  ./install.sh [--projects FOLDER] [--mandiri]
 
   --projects FOLDER   Tempat proyek-proyekmu, supaya Nochi mengenal namanya dan boleh bekerja di sana
+  --mandiri           Berjalan sendiri walaupun ada caelestia, misalnya karena versinya belum didukung
   -h, --help          Tampilkan bantuan ini
 E2
 }
@@ -26,6 +29,7 @@ E2
 while (($#)); do
     case $1 in
     --projects) [ -d "${2:-}" ] || die "folder proyek \"${2:-}\" tidak ada."; projects=$(realpath "$2"); shift 2 ;;
+    --mandiri) alone=1; shift ;;
     -h | --help) usage; exit ;;
     *) usage >&2; exit 2 ;;
     esac
@@ -47,7 +51,14 @@ for tool in git cmake c++ curl jq patch pw-record pw-cat setpriv pgrep gio; do
     command -v "$tool" > /dev/null || missing+=("$tool")
 done
 ((${#missing[@]} == 0)) || die "belum ada ${missing[*]}. Nama paketnya ada di docs/panduan/instalasi.md."
-[ -e "$shell/modules/drawers/Panels.qml" ] || die "caelestia tidak ada di $shell. Lihat docs/panduan/instalasi.md."
+if [ -z "$alone" ] && [ ! -e "$shell/modules/drawers/Panels.qml" ]; then
+    [ ! -e /etc/xdg/quickshell/caelestia ] || die "salin dulu caelestia ke $shell, atau pakai --mandiri. Lihat docs/panduan/instalasi.md."
+    alone=1
+fi
+if [ "$alone" ]; then
+    command -v qs > /dev/null || command -v quickshell > /dev/null || die "belum ada Quickshell. Cara memasangnya ada di docs/panduan/instalasi.md."
+    [ ! -e "$shell/modules/nochi/Wrapper.qml" ] || die "Nochi sudah ada di caelestia. Jalankan ./uninstall.sh dulu, supaya tidak muncul dua."
+fi
 [[ $here =~ ^[[:alnum:]/._-]+$ ]] || die "pindahkan folder ini ke alamat tanpa spasi atau tanda khusus, sekarang $here."
 case $(uname -m) in
 x86_64) arch=x64 sum=bb169b7e374731730d2ae406fb39de7be4b315f413a9132efe896261c31bb503 ;;
@@ -111,13 +122,23 @@ if [ ! "$here/tts/suara" -nt "$here/tts/src/suara.cpp" ]; then
     cp -L "$build/onnxruntime/lib/libonnxruntime.so.1" "$here/tts/"
 fi
 
-say "Menyambungkan ke caelestia"
 wrapper=$shell/modules/nochi/Wrapper.qml
-if [ -e "$wrapper" ]; then
+if [ "$alone" ]; then
+    say "Memasang Nochi di menu aplikasi dan saat login"
+    fetch "$here/fonts/Rubik.ttf" 1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88 \
+        "https://raw.githubusercontent.com/google/fonts/e09ebe46ba39be6077deb3fe9a866fce278bb9f8/ofl/rubik/Rubik%5Bwght%5D.ttf"
+    fetch "$here/fonts/MaterialSymbolsRounded.ttf" 7e74e36533ccee12c2b81e75bfcf3ccf123d3bb7e7e46d65d94445f23db0c97c \
+        "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf"
+    for folder in "${XDG_DATA_HOME:-$HOME/.local/share}/applications" "${XDG_CONFIG_HOME:-$HOME/.config}/autostart"; do
+        mkdir -p "$folder"
+        sed "s#@NOCHI@#$here#" "$here/nochi.desktop" > "$folder/nochi.desktop"
+    done
+elif [ -e "$wrapper" ]; then
     sed -i "s#\"file://.*/Notch.qml\"#\"file://$here/Notch.qml\"#" "$wrapper" # this folder may have moved
 else
+    say "Menyambungkan ke caelestia"
     changes=$(sed "s#@NOCHI@#$here#" "$here/caelestia.patch")
-    patch -d "$shell" -p1 --dry-run <<< "$changes" > "$build/patch.log" || die "caelestia-mu bukan versi yang didukung patch ini (v2.6.0). Tidak ada yang diubah, rinciannya di $build/patch.log."
+    patch -d "$shell" -p1 --dry-run <<< "$changes" > "$build/patch.log" || die "caelestia-mu bukan versi yang didukung patch ini (v2.6.0). Tidak ada yang diubah, rinciannya di $build/patch.log. Dengan --mandiri, Nochi berjalan di luar caelestia."
     patch -d "$shell" -p1 -s --no-backup-if-mismatch <<< "$changes"
 fi
 
@@ -130,6 +151,17 @@ rm -rf "$build"
 
 export PATH=$HOME/.local/bin:$HOME/.opencode/bin:$PATH
 command -v claude > /dev/null || command -v opencode > /dev/null || echo "    Nochi masih butuh otaknya: pasang Claude Code atau opencode, lihat docs/panduan/instalasi.md."
+if [ "$alone" ]; then
+    cat <<E2
+
+Nochi terpasang. Tinggal dua langkah:
+
+  1. Nyalakan dari menu aplikasi, atau dengan:  $here/nochi &
+     Kalau desktopmu tidak menjalankan ~/.config/autostart (Sway, i3, labwc), tambahkan perintah itu di konfigurasinya.
+  2. Buat pintasan Super+A di pengaturan keyboard desktopmu untuk perintah:  $here/nochi talk
+E2
+    exit
+fi
 cat <<'E2'
 
 Nochi terpasang. Tinggal dua langkah:

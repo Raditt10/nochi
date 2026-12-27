@@ -9,11 +9,11 @@ import Quickshell.Wayland
 // Nochi: click the notch (or Super+A), talk, and an AI does the task (Agent.qml), the one chosen on the settings page (Settings.qml).
 // idle -> listen (pw-record) -> transcribe (whisper) -> work -> done, which it says aloud (Voice.qml)
 // Files dropped on it are eaten into five slots, and can be dragged out again.
-// caelestia loads this file into its frame (modules/nochi/Wrapper.qml there) and draws the black shape behind it.
+// caelestia loads this file into its frame (modules/nochi/Wrapper.qml there) and draws the black shape behind it. Elsewhere shell.qml does.
 Item {
     id: root
 
-    required property var colours // caelestia's palette
+    required property var colours // caelestia's palette, or the one in shell.qml
 
     readonly property string here: Qt.resolvedUrl(".").toString().replace("file://", "")
     readonly property string home: Quickshell.env("HOME")

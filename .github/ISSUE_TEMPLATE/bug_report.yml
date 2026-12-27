@@ -26,7 +26,7 @@ body:
     id: log
     attributes:
       label: Log yang relevan
-      description: Dari `caelestia shell -l`. Hapus dulu API key dan hal pribadi.
+      description: Dari `qs -p ~/nochi log`, atau `caelestia shell -l` di caelestia. Hapus dulu API key dan hal pribadi.
       render: text
   - type: input
     id: versi
@@ -39,8 +39,8 @@ body:
   - type: input
     id: sistem
     attributes:
-      label: Distro dan versi caelestia
-      placeholder: Arch Linux, caelestia v2.6.0
+      label: Distro dan desktop
+      placeholder: Arch Linux, KDE Plasma 6 di Wayland
   - type: input
     id: ai
     attributes:

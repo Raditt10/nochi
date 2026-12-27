@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Nochi
+Comment=Asisten suara di notch
+Exec=@NOCHI@/nochi
+Icon=@NOCHI@/nochi.svg
+Categories=Utility;
+Keywords=voice;assistant;suara;AI;
+Actions=stop;
+
+[Desktop Action stop]
+Name=Matikan
+Exec=@NOCHI@/nochi stop

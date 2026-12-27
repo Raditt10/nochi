@@ -38,7 +38,7 @@ Aturan izin yang sudah kamu tulis di `~/.claude/settings.json` juga berlaku untu
 
 1. **Menghapus lewat Sampah.** AI diminta memakai `gio trash`, supaya file yang salah hapus bisa dikembalikan. Perintah `rm` sendiri ditolak di **Edit file**, dan di **Otomatis** untuk layanan selain Claude.
 2. **Tidak ada `sudo` diam-diam.** Nochi tidak punya kata sandimu. Perintah yang butuh `sudo` dibukakan di terminal, dan kamu yang memutuskan.
-3. **Berhenti berarti berhenti.** Tombol ■ mengakhiri AI beserta semua program yang sedang dijalankannya. Hal yang sama terjadi kalau caelestia dimuat ulang atau crash.
+3. **Berhenti berarti berhenti.** Tombol ■ mengakhiri AI beserta semua program yang sedang dijalankannya. Hal yang sama terjadi kalau Nochi atau caelestia dimatikan, dimuat ulang, atau crash.
 4. **Batas langkah.** Di luar Claude, tugas berhenti setelah 100 langkah supaya model yang berputar-putar tidak membengkakkan tagihan.
 5. **Tidak menebak yang berbahaya.** Kalau ucapanmu kurang jelas dan akibatnya tidak bisa dibatalkan, AI diminta bertanya dulu.
 
@@ -61,7 +61,7 @@ AI membaca isi halaman web dan file. Orang bisa menyelipkan kalimat di dalamnya 
 - Slot hanya menyimpan alamat file. Nochi tidak pernah memindah, mengubah, atau menghapus file aslimu.
 - Dari browser hanya gambar yang diterima. Skrip dan program ditolak, dan nama berkasnya dibersihkan.
 - Gambar dari browser disimpan di `~/.local/share/nochi`. Tombol ✕ memindahkannya ke Sampah.
-- Pratinjau dibuat oleh `ffmpeg` dalam proses terpisah yang hanya boleh membaca file itu, jadi gambar yang rusak tidak ikut menjatuhkan caelestia.
+- Pratinjau dibuat oleh `ffmpeg` dalam proses terpisah yang hanya boleh membaca file itu, jadi gambar yang rusak tidak ikut menjatuhkan Nochi atau caelestia.
 
 ## Unduhan saat memasang
 

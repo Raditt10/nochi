@@ -60,20 +60,23 @@ File aslinya aman. Nochi hanya mengingat lokasinya, tidak pernah memindah, mengu
 
 Beberapa hal kecil:
 
-- Setelah ditarik keluar, file tetap ada di slotnya sampai kamu tekan ✕. Hyprland tidak memberi tahu apakah tarikannya sampai ke tujuan.
+- Setelah ditarik keluar, file tetap ada di slotnya sampai kamu tekan ✕. Desktop tidak memberi tahu apakah tarikannya sampai ke tujuan.
 - Gambar yang ditarik dari browser disimpan di `~/.local/share/nochi`. Tombol ✕ memindahkannya ke Sampah.
 - Kalau file aslinya sudah dipindah atau dihapus, slotnya menampilkan "Aslinya hilang".
 - Isi slot tidak dikirim ke AI.
 
 ## Menyalakan dan mematikan
 
-<img src="gambar/saklar.webp" alt="Quick toggles caelestia dengan tombol bergambar mata dan mulut Nochi" width="440">
+<img src="gambar/saklar.webp" alt="Quick toggles caelestia dengan tombol bergambar Nochi yang berkedip" width="440">
 
-Klik tombol bergambar wajah Nochi di quick toggles caelestia. Kalau dimatikan saat bekerja, tugasnya dihentikan dulu dengan rapi. Kalau tombolnya belum ada, [tampilkan dulu](instalasi.md#4-tampilkan-saklarnya-opsional).
+Klik tombol bergambar wajah Nochi di quick toggles caelestia. Kalau dimatikan saat bekerja, tugasnya dihentikan dulu dengan rapi. Kalau tombolnya belum ada, [tampilkan dulu](instalasi.md#3-tampilkan-saklarnya-opsional).
+
+Di desktop lain, nyalakan Nochi dari menu aplikasi. Untuk mematikannya, klik kanan Nochi di menu itu lalu pilih **Matikan**, atau jalankan `~/nochi/nochi stop`.
 
 ## Saat Nochi menyingkir
 
 - **Jendela layar penuh:** notch bersembunyi, dan muncul di atasnya hanya kalau ada yang perlu dilihat.
+- **X11 dan GNOME:** apakah notch tertutup jendela layar penuh bergantung pada desktopnya.
 - **Dashboard caelestia terbuka:** notch mundur supaya tidak bertumpuk.
 - **Lima menit tidak dipakai:** Nochi tertidur. Arahkan kursor untuk membangunkannya.
 - **Lebih dari satu layar:** Nochi hanya ada di layar pertama.
@@ -82,8 +85,8 @@ Klik tombol bergambar wajah Nochi di quick toggles caelestia. Kalau dimatikan sa
 
 | Perintah | Hasil |
 | :--- | :--- |
-| `caelestia shell nochi talk` | Mulai mendengarkan, sama seperti `Super+A`. |
-| `caelestia shell nochi ask "buka browser"` | Mengirim perintah lewat teks, tanpa mikrofon. |
-| `caelestia shell nochi state` | Keadaan Nochi sekarang dalam bentuk JSON. |
+| `./nochi talk` | Mulai mendengarkan, sama seperti `Super+A`. |
+| `./nochi ask "buka browser"` | Mengirim perintah lewat teks, tanpa mikrofon. |
+| `./nochi state` | Keadaan Nochi sekarang dalam bentuk JSON. |
 
-Tanpa caelestia CLI, ganti `caelestia shell` dengan `qs -c caelestia ipc call`.
+Jalankan dari folder Nochi. Di caelestia, ganti `./nochi` dengan `caelestia shell nochi`, atau `qs -c caelestia ipc call nochi` kalau caelestia CLI tidak ada.
