@@ -2,6 +2,13 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Diubah
+- Lebih hemat RAM saat bicara, dari sekitar 450 MB menjadi 210 MB, dengan suara yang sama.
+- Sedikit lebih hemat RAM dan lebih cepat saat menyalin ucapan.
+- Model yang diunduh berkurang dari 930 MB menjadi 690 MB, dan font ikon dari 14 MB menjadi 9 KB.
+
 ## [1.1.0] - 2026-12-28
 
 Nochi keluar dari caelestia: sekarang bisa dipakai di hampir semua desktop Linux.

@@ -7,8 +7,8 @@
 | Desktop | Wayland dengan layer-shell (Hyprland, Sway, KDE Plasma, dan lainnya), GNOME, atau X11 | [caelestia shell](https://github.com/caelestia-dots/shell) **v2.6.0**, supaya Nochi menyatu di bingkainya |
 | Penggambar | [Quickshell](https://quickshell.org) | |
 | Prosesor | x86_64 atau aarch64 | Kartu grafis dengan Vulkan, supaya transkripsi lebih cepat |
-| Ruang disk | Sekitar 1 GB untuk model suara | |
-| RAM | Sekitar 80 sampai 130 MB saat diam (hampir nol di caelestia), sekitar 1 GB selama menyalin ucapan, sekitar 460 MB selama bicara | |
+| Ruang disk | Sekitar 800 MB untuk model suara | |
+| RAM | Sekitar 80 sampai 130 MB saat diam (sekitar 15 MB di caelestia), sekitar 930 MB selama menyalin ucapan, sekitar 210 MB selama bicara | |
 | Suara | PipeWire dan mikrofon | |
 | AI | [Claude Code](https://claude.com/product/claude-code) atau [opencode](https://opencode.ai) | Keduanya, kalau mau berganti-ganti layanan |
 
@@ -65,7 +65,7 @@ cd ~/nochi
 Yang dikerjakan pemasang, semuanya tanpa `sudo`:
 
 1. Memeriksa paket yang dibutuhkan.
-2. Mengunduh model pendengaran dan suara, sekitar 930 MB. Sidik jari (SHA-256) setiap berkas dicocokkan, dan unduhan yang terputus bisa dilanjutkan.
+2. Mengunduh model pendengaran dan suara, sekitar 690 MB. Sidik jari (SHA-256) setiap berkas dicocokkan, dan unduhan yang terputus bisa dilanjutkan.
 3. Membangun [whisper.cpp](https://github.com/ggml-org/whisper.cpp) dan program pembaca suara. Butuh beberapa menit.
 4. Memasang Nochi di menu aplikasi dan menyalakannya setiap login. Kalau caelestia ada, Nochi disambungkan ke sana.
 
@@ -156,7 +156,7 @@ rm stt/whisper-cli
 
 | Isi | Lokasi |
 | :--- | :--- |
-| Program, model suara, dan font | Folder Nochi, di `stt/`, `tts/`, dan `fonts/` |
+| Program dan model suara | Folder Nochi, di `stt/` dan `tts/` |
 | Menu aplikasi dan login | `nochi.desktop` di `~/.local/share/applications/` dan `~/.config/autostart/` |
 | Sambungan, hanya di caelestia | `~/.config/quickshell/caelestia`, tujuh berkas |
 | Pengaturan dan API key | `~/.config/nochi/` |

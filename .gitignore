@@ -1,6 +1,5 @@
 # Downloaded or built by install.sh
 /.build/
-/fonts/
 /stt/
 /tts/*
 !/tts/src/

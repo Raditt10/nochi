@@ -66,14 +66,15 @@ aarch64) arch=aarch64 sum=81a46251dd90da4122f4b9ceb4433f836fbc79ee1eddffca7c0903
 *) die "prosesor $(uname -m) belum didukung." ;;
 esac
 
-say "Memeriksa model suara (sekitar 930 MB, hanya diunduh sekali)"
+say "Memeriksa model suara (sekitar 690 MB, hanya diunduh sekali)"
 while read -r checksum file; do
     case $file in
-    stt/ggml-large*) source=ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1 ;;
-    stt/*) source=ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b ;;
-    tts/*) source=Supertone/supertonic-3/resolve/724fb5abbf5502583fb520898d45929e62f02c0b ;;
+    stt/ggml-large*) source=ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/${file#*/} ;;
+    stt/*) source=ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/${file#*/} ;;
+    tts/onnx/v*) source=csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/$(basename "$file" .onnx).int8.onnx ;; # the two large ones at a third of the size and half the memory, they sound the same
+    tts/*) source=Supertone/supertonic-3/resolve/724fb5abbf5502583fb520898d45929e62f02c0b/${file#*/} ;;
     esac
-    fetch "$here/$file" "$checksum" "https://huggingface.co/$source/${file#*/}"
+    fetch "$here/$file" "$checksum" "https://huggingface.co/$source"
 done <<'E2'
 394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2 stt/ggml-large-v3-turbo-q5_0.bin
 2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987 stt/ggml-silero-v6.2.0.bin
@@ -82,8 +83,8 @@ c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db tts/onnx/durati
 c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff tts/onnx/text_encoder.onnx
 42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09 tts/onnx/tts.json
 9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f tts/onnx/unicode_indexer.json
-883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c tts/onnx/vector_estimator.onnx
-085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba tts/onnx/vocoder.onnx
+20cd86fa5c6effedfda0e7cffe5b0569ca401c440a0c3a1d72bf39286c0db3fd tts/onnx/vector_estimator.onnx
+e923d60f53f95eb1ce235f1dc33ec56d9c057823c96fa6f8acf98f32b0da6152 tts/onnx/vocoder.onnx
 bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2 tts/voice_styles/F1.json
 7c722c6a72707b1a77f035d67f0d1351ba187738e06f7683e8c72b1df3477fc6 tts/voice_styles/F2.json
 12f6ef2573baa2defa1128069cb59f203e3ab67c92af77b42df8a0e3a2f7c6ab tts/voice_styles/F3.json
@@ -125,10 +126,6 @@ fi
 wrapper=$shell/modules/nochi/Wrapper.qml
 if [ "$alone" ]; then
     say "Memasang Nochi di menu aplikasi dan saat login"
-    fetch "$here/fonts/Rubik.ttf" 1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88 \
-        "https://raw.githubusercontent.com/google/fonts/e09ebe46ba39be6077deb3fe9a866fce278bb9f8/ofl/rubik/Rubik%5Bwght%5D.ttf"
-    fetch "$here/fonts/MaterialSymbolsRounded.ttf" 7e74e36533ccee12c2b81e75bfcf3ccf123d3bb7e7e46d65d94445f23db0c97c \
-        "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf"
     for folder in "${XDG_DATA_HOME:-$HOME/.local/share}/applications" "${XDG_CONFIG_HOME:-$HOME/.config}/autostart"; do
         mkdir -p "$folder"
         sed "s#@NOCHI@#$here#" "$here/nochi.desktop" > "$folder/nochi.desktop"

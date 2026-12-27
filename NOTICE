@@ -21,6 +21,16 @@ tts/src/helper.cpp, tts/src/helper.h
     From Supertonic (https://github.com/supertone-oss-archive/supertonic),
     Copyright (c) 2025 Supertone Inc., MIT License, see tts/src/LICENSE.
 
+fonts/Rubik.ttf
+    Copyright 2015 The Rubik Project Authors
+    (https://github.com/googlefonts/rubik), SIL Open Font License 1.1, see
+    LICENSES/OFL-1.1.txt.
+
+fonts/MaterialSymbolsRounded.ttf
+    Material Symbols by Google (https://github.com/google/material-design-icons),
+    Apache License 2.0. Changed: only the icons that Nochi uses are left, see
+    fonts/subset.py.
+
 Logo.qml
     The mark of Claude comes from simple-icons (https://simpleicons.org),
     CC0 1.0. The marks of the other services come from models.dev
@@ -55,8 +65,8 @@ Downloaded by install.sh, not part of this repository
 whisper.cpp and its Whisper model      MIT License
 Silero VAD model                       MIT License
 Supertonic 3 model                     BigScience Open RAIL-M, see tts/LICENSE after installing
+  (two parts in the smaller form made by sherpa-onnx, https://github.com/k2-fsa/sherpa-onnx)
 ONNX Runtime                           MIT License
-Rubik, Material Symbols fonts          SIL Open Font License 1.1, Apache License 2.0
 JSON for Modern C++                    MIT License
 
 All product names, logos and brands are property of their respective owners.

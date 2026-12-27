@@ -49,7 +49,7 @@ Yang dibutuhkan:
 - **Linux** dengan salah satu [desktop yang didukung](#desktop-yang-didukung) dan PipeWire.
 - **[Quickshell](https://quickshell.org/docs/guide/install-setup)**, program yang menggambar Nochi. Di caelestia sudah ada.
 - **[Claude Code](https://claude.com/product/claude-code)** atau **[opencode](https://opencode.ai)** sebagai otaknya, cukup salah satu.
-- Ruang kosong sekitar 1 GB untuk model suara.
+- Ruang kosong sekitar 800 MB untuk model suara.
 
 **1. Pasang paket yang diperlukan.** Contoh untuk Arch Linux, distro lain ada di [panduan instalasi](./docs/panduan/instalasi.md#paket-yang-dibutuhkan):
 

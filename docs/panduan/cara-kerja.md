@@ -62,7 +62,7 @@ Di kedua program, API key hanya dirujuk lewat alamat berkasnya. Jadi kuncinya ti
 - Kerasnya suara diukur untuk menggerakkan mulut dan telinganya.
 - Pesan galat hanya ditulis, tidak dibacakan.
 
-Model pendengaran dan suara hanya dimuat selama dipakai. Saat Nochi diam, RAM yang terpakai hampir nol.
+Model pendengaran dan suara hanya dimuat selama dipakai. Saat Nochi diam, tidak ada model yang tinggal di RAM.
 
 ## Slot file
 

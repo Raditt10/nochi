@@ -21,6 +21,7 @@ Untuk melihat perubahanmu langsung, jalankan `./install.sh` dari folder kerjamu,
 - **Bahasa.** Kode dan komentar berbahasa Inggris. Tulisan yang dilihat pemakai dan dokumentasi berbahasa Indonesia.
 - **Komentar** menjelaskan alasan yang tidak terlihat dari kode. Jalan pintas yang batasnya sudah diketahui ditandai `shortcut:` beserta kapan harus diganti.
 - **Warna** selalu dari `colours`: palet caelestia, atau yang ada di `shell.qml`. Jangan menulis warna tetap di tempat lain.
+- **Ikon baru** dari [Material Symbols](https://fonts.google.com/icons) perlu dimasukkan ke font kecil di `fonts/`, dengan `fonts/subset.py`.
 - **Tombol** punya `Accessible.name`, supaya pembaca layar mengenalinya.
 - **Skrip** lolos ShellCheck tanpa peringatan.
 

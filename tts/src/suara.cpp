@@ -19,6 +19,8 @@ int main(int argc, char* argv[]) try {
     Ort::SessionOptions options;
     options.SetIntraOpNumThreads(4); // more is not faster, and waiting threads would keep the whole processor busy
     options.AddConfigEntry("session.intra_op.allow_spinning", "0");
+    options.DisableCpuMemArena(); // both only hold on to memory, without them it needs a fifth less and is as fast
+    options.DisableMemPattern();
     const auto parts = loadOnnxAll(env, models, options);
     const auto letters = loadTextProcessor(models);
     TextToSpeech voice(loadCfgs(models), letters.get(), parts.dp.get(), parts.text_enc.get(), parts.vector_est.get(), parts.vocoder.get());
