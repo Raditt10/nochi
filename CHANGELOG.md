@@ -4,6 +4,9 @@ Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](htt
 
 ## [Belum dirilis]
 
+### Ditambahkan
+- Situs di <https://raditt10.github.io/nochi/>, dengan contoh yang bisa diklik dan didengar.
+
 ### Diubah
 - Logo baru: kepala Nochi dari satu garis cahaya, dengan huruf yang digambar sendiri. Ikon di menu aplikasi ikut berganti.
 

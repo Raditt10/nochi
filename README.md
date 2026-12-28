@@ -19,7 +19,7 @@
   <a href="#kalau-ada-masalah">Kalau ada masalah</a>
 </p>
 
-<p><b><a href="./docs/panduan/README.md">Baca panduan lengkapnya</a></b></p>
+<p><b><a href="https://raditt10.github.io/nochi/">Coba di situsnya</a></b> • <b><a href="./docs/panduan/README.md">Baca panduan lengkapnya</a></b></p>
 
 </div>
 
@@ -192,10 +192,11 @@ nochi/
 ├── caelestia.patch    # Sambungan ke caelestia shell
 ├── tts/src/           # Program pembaca suara
 ├── check.sh           # Tes, tanpa biaya dan tanpa AI sungguhan
-└── docs/panduan/      # Panduan lengkap
+├── docs/panduan/      # Panduan lengkap
+└── docs/index.html    # Situs, isinya di docs/situs/
 ```
 
-Jalankan `./check.sh` sebelum mengirim perubahan. Alurnya dijelaskan di [cara kerja](./docs/panduan/cara-kerja.md).
+Jalankan `./check.sh` sebelum mengirim perubahan. Alurnya dijelaskan di [cara kerja](./docs/panduan/cara-kerja.md). Situsnya HTML biasa tanpa proses build, dan bisa dilihat di komputermu dengan `python3 -m http.server -d docs`.
 
 ## Kalau ada masalah
 
