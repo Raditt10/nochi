@@ -33,7 +33,7 @@ body:
     attributes:
       label: Versi Nochi
       description: Keluaran `git describe --tags` di folder Nochi.
-      placeholder: v1.1.0
+      placeholder: v1.2.0
     validations:
       required: true
   - type: input

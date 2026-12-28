@@ -2,7 +2,9 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [1.2.0] - 2026-12-28
+
+Nochi sekarang punya empat warna, dan memakai kurang dari separuh RAM sebelumnya saat bicara.
 
 ### Ditambahkan
 - Empat pilihan warna di halaman pengaturan: ungu, biru, pink, dan kuning. Berlaku begitu diklik, dan tetap sama setelah komputer dinyalakan ulang.
@@ -11,7 +13,7 @@ Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](htt
 - Di caelestia, warna tombol dan cahaya di wajah Nochi mengikuti pilihan itu, tidak lagi mengikuti tema. Latarnya tetap mengikuti tema.
 - Lebih hemat RAM saat bicara, dari sekitar 450 MB menjadi 210 MB, dengan suara yang sama.
 - Sedikit lebih hemat RAM dan lebih cepat saat menyalin ucapan.
-- Model yang diunduh berkurang dari 930 MB menjadi 690 MB, dan font ikon dari 14 MB menjadi 10 KB.
+- Model yang diunduh berkurang dari 930 MB menjadi 690 MB, dan font ikon dari 14 MB menjadi 10 KB. Kalau Nochi sudah terpasang, jalankan `git pull && ./install.sh` supaya modelnya ikut diganti. Dari v1.0.0, baca dulu catatan v1.1.0.
 
 ## [1.1.0] - 2026-12-28
 
@@ -42,5 +44,6 @@ Rilis publik pertama, untuk caelestia shell v2.6.0.
 - `install.sh` yang mencocokkan sidik jari setiap unduhan dan aman dijalankan berulang kali, serta `uninstall.sh` yang mengembalikan caelestia seperti semula.
 - Panduan lengkap berbahasa Indonesia di `docs/panduan/`.
 
+[1.2.0]: https://github.com/Raditt10/nochi/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Raditt10/nochi/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Raditt10/nochi/releases/tag/v1.0.0
