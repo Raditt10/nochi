@@ -37,8 +37,9 @@
 | **Suara tetap di komputermu** | Ucapanmu disalin dan jawabannya dibacakan secara lokal. Rekaman mikrofon tidak pernah dikirim ke mana pun. |
 | **Titip file** | Tarik sampai lima file ke Nochi dan ia memakannya. Tarik keluar lagi saat dibutuhkan. |
 | **Jalan di banyak desktop** | Hyprland, Sway, KDE Plasma, GNOME, Xfce, dan [lainnya](#desktop-yang-didukung), bersama bar atau shell apa pun. |
-| **Menyatu dengan caelestia** | Di caelestia shell, Nochi digambar sebagai bagian bingkai layar, warnanya ikut tema, dan punya saklar sendiri di quick toggles. |
+| **Menyatu dengan caelestia** | Di caelestia shell, Nochi digambar sebagai bagian bingkai layar, latarnya ikut tema, dan punya saklar sendiri di quick toggles. |
 | **Wajah yang hidup** | Telinga, mata, dan mulutnya mengikuti apa yang sedang terjadi. |
+| **Empat warna** | Ungu, biru, pink, atau kuning. Berganti dengan satu klik, dan tetap sama setelah komputer dinyalakan ulang. |
 
 <img src="./.github/wajah.webp" alt="Delapan ekspresi Nochi: siaga, mendengar, berpikir, bekerja, senang, bicara, waduh, dan tidur" width="100%" />
 
@@ -122,11 +123,17 @@ Musik dijeda selama Nochi mendengarkan dan bicara, lalu dilanjutkan sendiri.
 
 Tarik file, folder, atau gambar dari browser ke notch. Slotnya lima. Nochi hanya mengingat lokasinya, jadi file aslimu tidak pernah dipindah, diubah, atau dihapus.
 
+### Mengganti warna
+
+<img src="./docs/panduan/gambar/warna.webp" alt="Nochi sedang mendengarkan dalam empat warna: ungu, biru, pink, dan kuning" width="100%" />
+
+Klik ikon gerigi di sebelah mikrofon, lalu pilih **ungu** (bawaan), **biru**, **pink**, atau **kuning** di baris **Warna**. Nochi langsung berganti warna dan mengingatnya, jadi setelah komputer dinyalakan ulang pun tetap sama.
+
 ## Memilih AI
 
 Klik ikon gerigi di sebelah mikrofon.
 
-<img src="./.github/pilih-ai.webp" alt="Kiri: halaman pengaturan berisi layanan, API key, model, izin, dan suara. Kanan: daftar model Gemini beserta harganya." width="100%" />
+<img src="./.github/pilih-ai.webp" alt="Kiri: halaman pengaturan berisi layanan, API key, model, izin, suara, dan warna. Kanan: daftar model Gemini beserta harganya." width="100%" />
 
 | Layanan | Mesin | Tanpa API key |
 | :--- | :--- | :--- |
@@ -160,7 +167,8 @@ Nochi bekerja tanpa bertanya, jadi tentukan dulu seberapa jauh ia boleh bertinda
 | Bentuk dan gerak wajah | `Face.qml` |
 | Tinggi dan kecepatan suara | `pitch` dan `speed` di `Voice.qml` |
 | Perintah yang ditolak | `refused` di `Agent.qml` |
-| Warna | `colours` di `shell.qml`. Di caelestia, warnanya ikut tema. |
+| Pilihan warna | `accents` di `Settings.qml` |
+| Warna latar dan tulisan | `colours` di `shell.qml`. Di caelestia, keduanya ikut tema. |
 
 Setelah mengubah kode, matikan dan nyalakan lagi Nochi, atau tekan `Ctrl+Super+Alt+R` di caelestia. Selengkapnya, termasuk mengganti bahasa, ada di [panduan kustomisasi](./docs/panduan/kustomisasi.md).
 
