@@ -2,9 +2,9 @@
 
 Klik ikon gerigi di sebelah mikrofon untuk membuka halaman pengaturan.
 
-<img src="gambar/pengaturan.webp" alt="Halaman pengaturan: pilihan layanan, API key, model, izin, dan suara" width="620">
+<img src="gambar/pengaturan.webp" alt="Halaman pengaturan: pilihan layanan, API key, model, izin, suara, dan warna" width="620">
 
-Perubahan baru berlaku setelah kamu klik ✓. Nochi lalu menyapa lewat model yang kamu pilih, jadi kunci, model, atau koneksi yang salah langsung ketahuan. Klik ✕ untuk keluar tanpa menyimpan.
+Perubahan baru berlaku setelah kamu klik ✓. Nochi lalu menyapa lewat model yang kamu pilih, jadi kunci, model, atau koneksi yang salah langsung ketahuan. Klik ✕ untuk keluar tanpa menyimpan. Hanya [warna](#warna) yang langsung berlaku begitu diklik.
 
 ## Layanan AI
 
@@ -96,6 +96,16 @@ Ada lima suara perempuan dan lima suara laki-laki. Setiap kali dipilih, Nochi la
 
 Volumenya mengikuti volume komputer. Tinggi dan kecepatannya bisa diubah di [Kustomisasi](kustomisasi.md#suara).
 
+## Warna
+
+<img src="gambar/warna.webp" alt="Nochi sedang mendengarkan dalam empat warna: ungu, biru, pink, dan kuning" width="620">
+
+Ada empat warna: **ungu** (bawaan), **biru**, **pink**, dan **kuning**. Yang berubah adalah cahaya di bibir dan matanya, tombol, serta gelombang suara. Latar notch tidak ikut berubah, supaya tetap menyatu dengan bingkai caelestia.
+
+Warna berganti dan tersimpan begitu diklik, tanpa ✓, dan tetap sama setelah komputer dinyalakan ulang.
+
+Warna lain bisa ditambahkan di [Kustomisasi](kustomisasi.md#warna).
+
 ## Berkas pengaturan
 
 Semua pilihan di atas, kecuali API key, disimpan di `~/.config/nochi/settings.json`:
@@ -106,6 +116,7 @@ Semua pilihan di atas, kecuali API key, disimpan di `~/.config/nochi/settings.js
   "models": { "google": "gemini-flash-latest" },
   "modes": { "google": "auto" },
   "voice": "F2",
+  "accent": "purple",
   "projects": "~/Projects"
 }
 ```
@@ -116,6 +127,7 @@ Semua pilihan di atas, kecuali API key, disimpan di `~/.config/nochi/settings.js
 | `models` | Model untuk tiap layanan. Kosong untuk Claude berarti bawaan Claude Code. |
 | `modes` | Izin untuk tiap layanan: `bypassPermissions` (akses penuh), `auto`, `acceptEdits` (edit file), atau `plan` (rencana saja). |
 | `voice` | `F1` sampai `F5`, `M1` sampai `M5`, atau `""` untuk tanpa suara. |
+| `accent` | Warnanya: `purple` (ungu), `blue` (biru), `pink`, atau `yellow` (kuning). |
 | `projects` | Folder tempat proyek-proyekmu. Diisi oleh `./install.sh --projects FOLDER`, atau tulis sendiri di sini. |
 
 Kalau kamu mengubah berkas ini dengan editor, matikan dan nyalakan lagi Nochi, atau tekan `Ctrl+Super+Alt+R` di caelestia.

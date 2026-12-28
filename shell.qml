@@ -54,10 +54,6 @@ ShellRoot {
                     m3onSurfaceVariant: "#cac4d0",
                     m3surfaceContainerHighest: "#36343b",
                     m3outline: "#948f99",
-                    m3primary: "#cfbdfe",
-                    m3onPrimary: "#36275d",
-                    m3primaryFixedDim: "#c4c0ff",
-                    m3tertiaryFixedDim: "#f5b5e0",
                     m3inverseSurface: "#e6e1e9",
                     m3inverseOnSurface: "#322f35",
                     m3error: "#ffb4ab"

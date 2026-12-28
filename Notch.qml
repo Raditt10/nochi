@@ -15,6 +15,15 @@ Item {
 
     required property var colours // caelestia's palette, or the one in shell.qml
 
+    // Nochi's own colour is the user's choice (Settings.qml). The rest, like the black, stays the same as the frame around it.
+    readonly property color surface: colours.m3surface
+    readonly property var accent: {
+        const { pale, second, deep } = settings.accent;
+        const light = surface.hslLightness > 0.5; // caelestia's light mode, where only the deep one can be read
+        return { m3primary: light ? deep : pale, m3onPrimary: light ? pale : deep, m3primaryFixedDim: pale, m3tertiaryFixedDim: second };
+    }
+    readonly property var tones: new Proxy({}, { get: (_, role) => accent[role] ?? colours[role] })
+
     readonly property string here: Qt.resolvedUrl(".").toString().replace("file://", "")
     readonly property string home: Quickshell.env("HOME")
     readonly property string wav: `${Quickshell.env("XDG_RUNTIME_DIR")}/nochi.wav`
@@ -339,7 +348,7 @@ Item {
     }
 
     component Label: Text {
-        color: root.colours.m3onSurface
+        color: root.tones.m3onSurface
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
         font.family: "Rubik"
@@ -385,9 +394,9 @@ Item {
 
         x: root.compact ? (root.width - width) / 2 : 10
         y: root.compact ? -10.5 : 3
-        accent: root.colours.m3primaryFixedDim
-        accent2: root.colours.m3tertiaryFixedDim
-        eyes: root.compact ? root.colours.m3onSurface : "white"
+        accent: root.tones.m3primaryFixedDim
+        accent2: root.tones.m3tertiaryFixedDim
+        eyes: root.compact ? root.tones.m3onSurface : "white"
         peeking: root.compact
         attentive: hover.hovered
         level: root.phase === "listen" ? root.levels[27] : 0
@@ -427,7 +436,7 @@ Item {
             width: 3
             height: 3
             radius: 1.5
-            color: root.colours.m3primary
+            color: root.tones.m3primary
             opacity: root.compact ? 1 : 0
 
             Behavior on opacity { NumberAnimation { duration: 180 } }
@@ -439,7 +448,7 @@ Item {
 
         parent: face.throat
         visible: eat.running
-        colours: root.colours
+        colours: root.tones
         path: shelf.next?.path ?? ""
         image: shelf.next?.image ?? ""
     }
@@ -451,7 +460,7 @@ Item {
         y: 56
         visible: opacity > 0
         opacity: root.shelved ? 1 : 0
-        colours: root.colours
+        colours: root.tones
         folder: `${root.home}/.local/share/nochi`
         onEatingChanged: {
             if (eating.length)
@@ -468,9 +477,11 @@ Item {
         y: 46
         width: 464
         visible: root.phase === "settings" && !root.shelved
-        colours: root.colours
+        colours: root.tones
         home: root.home
-        onDone: { // a greeting shows whether the key, the model and the voice work, in the way every task uses them
+        onDone: greet => { // a greeting shows whether the key, the model and the voice work, in the way every task uses them
+            if (!greet)
+                return root.cancel();
             agent.session = ""; // a conversation belongs to the service that started it
             root.send("Kamu baru saja disambungkan sebagai otak Nochi. Sapa aku dengan satu kalimat pendek, tanpa memakai alat apa pun.");
             agent.status = `Menyapa ${settings.label}…`;
@@ -518,7 +529,7 @@ Item {
                     width: 3
                     height: 3 + 27 * root.levels[index]
                     radius: 1.5
-                    color: root.colours.m3primary
+                    color: root.tones.m3primary
                     opacity: 0.35 + 0.65 * index / 27
                 }
             }
@@ -530,7 +541,7 @@ Item {
             x: buttons.x - width - 10
             height: 46
             visible: ["listen", "work", "done"].includes(root.phase) && root.seconds > 0
-            color: root.colours.m3onSurfaceVariant
+            color: root.tones.m3onSurfaceVariant
             font.pixelSize: 12
             font.features: ({ tnum: 1 })
             text: `${Math.floor(root.seconds / 60)}:${String(root.seconds % 60).padStart(2, "0")}`
@@ -545,21 +556,21 @@ Item {
             spacing: 6
 
             IconButton {
-                colours: root.colours
+                colours: root.tones
                 visible: ["idle", "done"].includes(root.phase)
                 icon: "settings"
                 label: "Pengaturan"
                 onClicked: root.phase = "settings"
             }
             IconButton {
-                colours: root.colours
+                colours: root.tones
                 visible: root.phase !== "idle"
                 icon: root.phase === "work" ? "stop" : settings.picking ? "arrow_back" : "close"
                 label: root.phase === "work" ? "Hentikan" : settings.picking ? "Kembali" : "Tutup"
                 onClicked: root.cancel()
             }
             IconButton {
-                colours: root.colours
+                colours: root.tones
                 visible: ["idle", "done"].includes(root.phase) || root.phase === "settings" && !settings.picking
                 filled: true
                 icon: root.phase === "settings" ? "check" : "mic"
@@ -586,8 +597,8 @@ Item {
                 text: root.answer
                 readOnly: true
                 selectByMouse: true
-                selectionColor: Qt.alpha(root.colours.m3primary, 0.4)
-                color: root.colours.m3onSurface
+                selectionColor: Qt.alpha(root.tones.m3primary, 0.4)
+                color: root.tones.m3onSurface
                 wrapMode: TextEdit.Wrap
                 textFormat: TextEdit.MarkdownText
                 font.family: "Rubik"

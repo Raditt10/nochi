@@ -72,7 +72,7 @@ Model pendengaran dan suara hanya dimuat selama dipakai. Saat Nochi diam, tidak 
 
 Isi notch, `Notch.qml`, tidak tahu di desktop mana ia berada. Yang menempatkannya di layar ada dua:
 
-- **`shell.qml`** di desktop biasa. Ia membuka panel di tengah atas layar lewat layer-shell, atau sebagai jendela *dock* di X11, dan membawa warnanya sendiri. Hanya bentuk notch-nya yang menerima klik.
+- **`shell.qml`** di desktop biasa. Ia membuka panel di tengah atas layar lewat layer-shell, atau sebagai jendela *dock* di X11, dan membawa warna latarnya sendiri. Hanya bentuk notch-nya yang menerima klik.
 - **`caelestia.patch`** di caelestia, lihat di bawah.
 
 `nochi` adalah skrip kecil yang menyalakan `shell.qml` dan meneruskan perintah `talk`, `ask`, `state`, dan `stop`. GNOME, Cinnamon, dan Pantheon tidak menyediakan layer-shell, jadi di sana skrip ini menjalankan Nochi sebagai program X11 lewat XWayland.
@@ -117,4 +117,5 @@ Kode Nochi sendiri tidak masuk ke caelestia. `Wrapper.qml` memuatnya lewat alama
 - tugas benar-benar berhenti saat Nochi dimuat ulang atau crash,
 - batas tiap izin,
 - API key hanya bisa dibaca pemiliknya,
-- slot tidak pernah mengubah file asli.
+- slot tidak pernah mengubah file asli,
+- warna yang dipilih bertahan setelah Nochi dimuat ulang atau crash.

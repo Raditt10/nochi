@@ -4,10 +4,14 @@ Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](htt
 
 ## [Belum dirilis]
 
+### Ditambahkan
+- Empat pilihan warna di halaman pengaturan: ungu, biru, pink, dan kuning. Berlaku begitu diklik, dan tetap sama setelah komputer dinyalakan ulang.
+
 ### Diubah
+- Di caelestia, warna tombol dan cahaya di wajah Nochi mengikuti pilihan itu, tidak lagi mengikuti tema. Latarnya tetap mengikuti tema.
 - Lebih hemat RAM saat bicara, dari sekitar 450 MB menjadi 210 MB, dengan suara yang sama.
 - Sedikit lebih hemat RAM dan lebih cepat saat menyalin ucapan.
-- Model yang diunduh berkurang dari 930 MB menjadi 690 MB, dan font ikon dari 14 MB menjadi 9 KB.
+- Model yang diunduh berkurang dari 930 MB menjadi 690 MB, dan font ikon dari 14 MB menjadi 10 KB.
 
 ## [1.1.0] - 2026-12-28
 

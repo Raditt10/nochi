@@ -311,10 +311,10 @@ Item {
                         }
                     }
 
-                    // Tongue
+                    // Tongue, pink whatever colour Nochi has
                     ShapePath {
                         strokeWidth: -1
-                        fillColor: root.accent2
+                        fillColor: "#f4b2e2"
                         PathSvg { path: "M 14.5 35.2 C 15 30.6 19 28.8 24 28.8 C 29 28.8 33 30.6 33.5 35.2 C 30.5 35.8 27.4 36 24 36 C 20.6 36 17.5 35.8 14.5 35.2 Z" }
                     }
                 }

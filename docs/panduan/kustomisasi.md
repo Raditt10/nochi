@@ -36,7 +36,21 @@ Wajahnya digambar dengan kode di `Face.qml`, tanpa gambar.
 | Ukuran mata di tiap ekspresi | `open` di `Eye` |
 | Kemiringan kepala | `tilt` di `body` |
 
-`accent` dan `accent2` di `Notch.qml` memakai warna primer dan tersier dari `colours`. Di caelestia, warna itu mengikuti tema. Di desktop lain, isinya ada di `shell.qml`.
+## Warna
+
+Pilihan di [pengaturan](pengaturan.md#warna) berasal dari `accents` di `Settings.qml`. Untuk menambah warna, tulis satu baris lagi:
+
+```qml
+{ id: "green", name: "Hijau", pale: "#94d9a0", second: "#d3e58c", deep: "#143d22" }
+```
+
+| Kunci | Dipakai untuk |
+| :--- | :--- |
+| `pale` | Tombol, gelombang suara, dan ujung pertama cahaya di bibirnya |
+| `second` | Ujung kedua cahaya di bibirnya |
+| `deep` | Ikon di atas `pale`. Di mode terang caelestia, keduanya bertukar. |
+
+Latar dan tulisan di notch memakai `colours`. Di caelestia, isinya mengikuti tema. Di desktop lain, isinya ada di `shell.qml`.
 
 ## Perintah yang ditolak
 

@@ -12,7 +12,7 @@ Semua yang perlu kamu tahu tentang **Nochi**, dari memasang sampai mengubah isin
 | :--- | :--- |
 | [1. Instalasi](instalasi.md) | Persyaratan, cara pasang, memperbarui, dan mencopot |
 | [2. Penggunaan](penggunaan.md) | Bicara, membaca jawaban, menitipkan file, saklar, dan perintah terminal |
-| [3. Pengaturan](pengaturan.md) | Layanan AI, API key, model, izin, suara, dan isi `settings.json` |
+| [3. Pengaturan](pengaturan.md) | Layanan AI, API key, model, izin, suara, warna, dan isi `settings.json` |
 | [4. Keamanan dan privasi](keamanan.md) | Apa yang dikirim ke luar, batas tiap izin, dan cara menyimpan kunci |
 | [5. Cara kerja](cara-kerja.md) | Alur dari suara sampai jawaban, isi tiap berkas, dan sambungan ke desktop |
 | [6. Kustomisasi](kustomisasi.md) | Sifat, wajah, suara, bahasa, dan aturan |

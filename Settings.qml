@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The settings page: which AI Nochi thinks with, the API key for it, what it may do, and Nochi's voice.
-// A choice counts once it is saved. A key gets a file of its own that only the user can read, and is never shown again.
+// The settings page: which AI Nochi thinks with, the API key for it, what it may do, and Nochi's voice and colour.
+// A choice counts once it is saved, only the colour counts at once. A key gets a file of its own that only the user can read, and is never shown again.
 Item {
     id: root
 
@@ -17,6 +17,7 @@ Item {
     readonly property string label: nameOf(provider)
     readonly property string keyFile: usedKey.exists ? usedKey.path : ""
     readonly property alias voice: saved.voice // "" is silent
+    readonly property var accent: accents.find(known => known.id === saved.accent) ?? accents[0]
     readonly property string projects: saved.projects.replace(/^~(?=\/|$)/, home) // only set in the file
 
     // Chosen on the page
@@ -26,6 +27,7 @@ Item {
     property string speaker
     property alias key: keyInput.text
     property bool forget // the stored key
+    property bool painted // a colour was clicked since the page opened
     property string note // what is still missing
     property string picking // the list that is open: service, model, mode or voice
 
@@ -69,6 +71,12 @@ Item {
         { id: "M4", name: "Laki-laki, ramah", detail: "halus dan muda" },
         { id: "M5", name: "Laki-laki, hangat", detail: "lembut" }
     ]
+    readonly property var accents: [ // pale to second is the light on its lip, deep goes with pale. All four are equally bright.
+        { id: "purple", name: "Ungu", pale: "#bfc1ff", second: "#f4b2e2", deep: "#282b60" },
+        { id: "blue", name: "Biru", pale: "#96c9ff", second: "#8ceaef", deep: "#122f5a" },
+        { id: "pink", name: "Pink", pale: "#ff9cb7", second: "#fec7a2", deep: "#561329" },
+        { id: "yellow", name: "Kuning", pale: "#fbd452", second: "#feb079", deep: "#433302" }
+    ]
     readonly property string chosen: ({ model: models[picked] ?? "", mode: permission.id, voice: speaker })[picking] ?? picked
     readonly property var options: {
         if (picking === "voice")
@@ -86,7 +94,7 @@ Item {
         return options.filter(option => words.every(word => `${option.name} ${option.id}`.toLowerCase().includes(word)));
     }
 
-    signal done
+    signal done(greet: bool)
     signal sampled(voice: string)
 
     function nameOf(service: string): string {
@@ -103,7 +111,7 @@ Item {
         models = Object.assign({}, saved.models);
         modes = Object.assign({}, saved.modes);
         speaker = saved.voice;
-        forget = false;
+        forget = painted = false;
         note = picking = "";
         draftKey.reload();
         keyInput.forceActiveFocus();
@@ -165,6 +173,12 @@ Item {
         }
     }
 
+    function paint(accent: string): void {
+        saved.accent = accent;
+        store.writeAdapter();
+        painted = true;
+    }
+
     function save(): void {
         const usable = picked === "claude" || key.trim() || draftKey.exists || ready.includes(picked);
         note = !usable ? `Isi dulu API key ${nameOf(picked)}.` : picked !== "claude" && !models[picked] ? "Pilih dulu modelnya." : "";
@@ -172,6 +186,8 @@ Item {
             keyInput.forceActiveFocus();
         else if (key.trim() || forget)
             keeper.running = true;
+        else if (painted && JSON.stringify([picked, models, modes, speaker]) === JSON.stringify([saved.provider, saved.models, saved.modes, saved.voice]))
+            done(false); // only the colour is new, that is no reason to call the AI
         else
             commit();
     }
@@ -184,10 +200,11 @@ Item {
         store.writeAdapter(); // once for all, because a finished write puts its own values back over newer ones
         usedKey.reload();
         usedKey.waitForJob(); // the next task starts right away
-        done();
+        done(true);
     }
 
     implicitHeight: picking ? list.y + list.height : page.height
+    Component.onCompleted: store.waitForJob() // else it starts in purple for a moment
     onPickingChanged: {
         search.clear();
         list.currentIndex = Math.max(0, options.findIndex(option => option.id === chosen));
@@ -208,6 +225,7 @@ Item {
             property var models: ({})
             property var modes: ({}) // of each service, like the models
             property string voice: "F2"
+            property string accent: "purple"
             property string projects // the folder the user keeps them in
         }
     }
@@ -535,6 +553,72 @@ Item {
             name: "Suara"
             value: root.voices.find(known => known.id === root.speaker)?.name ?? root.speaker
             onClicked: root.picking = "voice"
+        }
+
+        Field {
+            icon: "palette"
+
+            Label {
+                x: 42
+                color: root.colours.m3onSurfaceVariant
+                text: "Warna"
+            }
+
+            Label {
+                x: swatches.x - width - 12
+                text: root.accent.name
+            }
+
+            Row {
+                id: swatches
+
+                x: parent.width - width - 8
+                y: 7
+                spacing: 4
+
+                Repeater {
+                    model: root.accents
+
+                    Rectangle {
+                        id: swatch
+
+                        required property var modelData
+                        readonly property bool current: modelData.id === root.accent.id
+
+                        width: 26
+                        height: 26
+                        radius: 13
+                        color: "transparent"
+                        border.width: current || touch.containsMouse ? 2 : 0
+                        border.color: current ? root.colours.m3primary : Qt.alpha(root.colours.m3onSurface, 0.3)
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: `Warna ${modelData.name}`
+                        Accessible.checked: current
+                        Accessible.onPressAction: root.paint(modelData.id)
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 18
+                            height: 18
+                            radius: 9
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0; color: swatch.modelData.pale }
+                                GradientStop { position: 1; color: swatch.modelData.second }
+                            }
+                        }
+
+                        MouseArea {
+                            id: touch
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.paint(swatch.modelData.id)
+                        }
+                    }
+                }
+            }
         }
 
         Label {

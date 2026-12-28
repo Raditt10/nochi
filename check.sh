@@ -5,6 +5,7 @@
 # An answer is read aloud by a fake voice, numbers in words, and an error is not.
 # Then feeds the shelf: five slots, only files and pictures, and the user's own files stay as they are.
 # At last it saves a Gemini key on the settings page and does the same with a fake opencode, which never stops by itself.
+# In between it changes its colour, which has to last and must not call the AI.
 here=$(dirname "$(realpath "$0")"); T=$(mktemp -d); QS=$(command -v qs || command -v quickshell)
 trap 'kill $pid 2>/dev/null; rm -rf "$T"' EXIT
 mkdir -p "$T/.local/bin"; cp "$here"/*.qml "$here/prompt.md" "$T"; mkdir "$T/tts"
@@ -19,7 +20,17 @@ import Quickshell.Io
 ShellRoot {
     id: root
     readonly property var colours: new Proxy({}, { get: () => "white" })
-    Loader { Component.onCompleted: setSource("file://$T/Notch.qml", { colours: root.colours }) }
+    Loader { id: notch; Component.onCompleted: setSource("file://$T/Notch.qml", { colours: root.colours }) }
+    IpcHandler {
+        target: "notch"
+        function colour(): string { return notch.item.tones.m3primaryFixedDim; }
+        function paint(accent: string): void {
+            const page = Array.from(notch.item.children).find(child => child.paint);
+            notch.item.phase = "settings";
+            page.paint(accent);
+            page.save();
+        }
+    }
     Shelf { id: shelf; colours: root.colours; folder: "$T/belly" }
     IpcHandler {
         target: "shelf"
@@ -47,6 +58,7 @@ ShellRoot {
         function open(): void { settings.open(); }
         function pick(service: string): void { settings.pick(service); }
         function choose(list: string, option: string): void { settings.picking = list; settings.choose(option); }
+        function paint(accent: string): void { settings.paint(accent); }
         function forget(): void { settings.forget = true; }
         function price(id: string, dollars: real): string { return settings.price({ id: id, name: "", input: dollars, output: dollars * 5 }); }
         function save(key: string): string { settings.key = key; settings.save(); return settings.note; }
@@ -143,7 +155,9 @@ holds() {
     done
     belly files; fail "$1"
 }
-start; expect "loads" '"phase":"idle"'
+notch() { "$QS" -p "$T" ipc call notch "$@" 2>/dev/null; }
+wears() { [[ $(notch colour) == "$2" ]] && echo "ok: $1" || { notch colour; fail "$1"; }; }
+start; expect "loads" '"phase":"idle"'; wears "purple is the default" "#bfc1ff"
 call ask one; expect "answer" '"answer":"one --append'
 call ask two; expect "follow-up sent at once" '"answer":"two --resume s1"'
 call ask "Port 5173 dan 21, Rp1.500, 9,7%, jam 14.30, v24.1.0, app.js di /a/b.md, **oke** ✅ 07"
@@ -160,13 +174,15 @@ belly discard 0; holds "an emptied slot" "|cat.png|100% b|100% c|100% d"
 [[ $(cat "$T"/100%*) == $'a\nb\nc\nd\ne' ]] && echo "ok: the files themselves are untouched" || fail "a file of the user changed"
 quiet
 stops "restarts" "$QS" -p "$T" kill
-mkdir -p "$T/.config/nochi"; echo '{"modes":{"claude":"acceptEdits"},"projects":"~/kode"}' > "$T/.config/nochi/settings.json"
+mkdir -p "$T/.config/nochi"; echo '{"modes":{"claude":"acceptEdits"},"projects":"~/kode","accent":"ungu"}' > "$T/.config/nochi/settings.json"
 start; expect "loads again" '"phase":"idle"'; holds "the slots survive a restart" "|cat.png|100% b|100% c|100% d"
+wears "a colour it does not know turns into purple" "#bfc1ff"
+notch paint yellow; wears "another colour counts at once" "#fbd452"; sleep .3; expect "a new colour alone does not call the AI" '"phase":"idle"'
 call ask five; expect "answers in another mode" '"answer":"five'
 [[ $(cat "$T/.local/bin/claude.args") == *'--permission-mode acceptEdits --disallowedTools Bash(rm *) '* ]] && echo "ok: editing files does not allow to delete them for good" || fail "mode of Claude"
 [[ $(cat "$T/.local/bin/claude.args") == *" --add-dir $T/kode "* ]] && echo "ok: Claude may work in the projects folder" || fail "projects folder"
 mv "$T/.local/bin/claude" "$T"; call ask six; expect "says that Claude Code is missing" 'Claude Code belum terpasang'; mv "$T/claude" "$T/.local/bin"
-stops "crashes" kill -KILL $pid; rm "$T/.config/nochi/settings.json"
+stops "crashes" kill -KILL $pid; jq '{accent}' "$T/.config/nochi/settings.json" > "$T/accent"; mv "$T/accent" "$T/.config/nochi/settings.json"
 
 page() { "$QS" -p "$T" ipc call settings "$@" 2>/dev/null; }
 shows() {
@@ -177,7 +193,7 @@ shows() {
     page state; fail "$1"
 }
 keys="$T/.config/nochi/keys"
-start; expect "Claude is the default" '"provider":"claude","model":"","mode":"auto"'
+start; expect "Claude is the default" '"provider":"claude","model":"","mode":"auto"'; wears "the colour survives a crash" "#fbd452"
 may() { for mode in "$@"; do "$QS" -p "$T" ipc call agent may "$mode" 2>/dev/null; done; }
 [[ $(may plan acceptEdits auto unknown bypassPermissions) == "deny deny deny deny
 allow deny deny deny
@@ -190,8 +206,9 @@ page pick mistral; shows "a service without a key shows its models too" "claude|
 [[ $(page save "") == "Isi dulu API key Mistral." && $(page save k) == "Pilih dulu modelnya." && ! -e $keys ]] && echo "ok: nothing is saved while something is missing" || fail "incomplete settings"
 page pick google; page choose model new; page choose mode plan; page choose voice M1; page save " rahasia " > /dev/null; shows "saves a service, model, mode, voice and key" "google|new|plan|M1|google|google|new,old"
 [[ $(cat "$keys/google") == rahasia && $(stat -c %a "$keys/google") == 600 ]] && ! grep -r rahasia "$T/.config/nochi/settings.json" "$T/log" && echo "ok: only the user can read the key" || fail "key file"
+page open; page paint pink; page choose voice F4; page save "" > /dev/null; shows "saves a voice along with a colour" "google|new|plan|F4|google|google|new,old"
 stops "restarts, with opencode as well" "$QS" -p "$T" kill
-start; expect "the settings survive a restart" '"provider":"google","model":"new","mode":"plan"'
+start; expect "the settings survive a restart" '"provider":"google","model":"new","mode":"plan"'; wears "and so does the colour" "#ff9cb7"
 call ask three; expect "opencode answers, with the key as a file" "\"answer\":\"three --dir $T --model google/new {file:$keys/google} deny\""
 call ask four; expect "follow-up in opencode" '"answer":"four --model google/new --session s2'
 call ask reject; expect "rejected key" 'menolak API key-nya'
@@ -199,6 +216,6 @@ call ask gone; expect "a model that is gone" 'Model itu tidak tersedia'
 call ask lost; expect "a conversation that is gone starts anew" 'Percakapan tadi sudah tidak ada'; expect "without its old session" '"session":""'
 call ask offline; expect "no connection, tries again" 'Gemini tidak bisa dihubungi, mencoba lagi (1)'; expect "no connection, gives up" '"answer":"Gemini tidak bisa dihubungi'
 call ask loop; expect "a model that repeats itself is stopped" 'Sudah 100 langkah'
-touch "$T/.local/bin/opencode.slow"; page open; page pick google; page forget; page save "" > /dev/null; shows "forgets a key, even before the services are listed" "google|new|plan|M1||google|new,old"; [[ ! -e $keys/google ]] || fail "the key is still there"
+touch "$T/.local/bin/opencode.slow"; page open; page pick google; page forget; page save "" > /dev/null; shows "forgets a key, even before the services are listed" "google|new|plan|F4||google|new,old"; [[ ! -e $keys/google ]] || fail "the key is still there"
 quiet
 stops "crashes, with opencode as well" kill -KILL $pid
