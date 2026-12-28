@@ -2,6 +2,11 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Diubah
+- Logo baru: kepala Nochi dari satu garis cahaya, dengan huruf yang digambar sendiri. Ikon di menu aplikasi ikut berganti.
+
 ## [1.2.0] - 2026-12-28
 
 Nochi sekarang punya empat warna, dan memakai kurang dari separuh RAM sebelumnya saat bicara.
