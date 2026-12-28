@@ -64,6 +64,11 @@ docs/index.html, docs/situs/
     license above. The voice in docs/situs/suara/ is machine generated, with
     the Supertonic 3 model.
 
+docs/situs/lenis.min.js
+    Lenis 1.3.32 (https://github.com/darkroomengineering/lenis), unchanged,
+    Copyright (c) 2024 darkroom.engineering, under the MIT License with the
+    same words as above.
+
 ----------------------------------------------------------------------
 Downloaded by install.sh, not part of this repository
 ----------------------------------------------------------------------

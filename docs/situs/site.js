@@ -3,6 +3,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const clamp = (x, min = 0, max = 1) => Math.min(max, Math.max(min, x));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const lenis = new Lenis({ anchors: true, smoothKeyboard: true }); // else a key does nothing while the page still glides
 
 /* ── The face, with the numbers of Face.qml ─────────────────────────────── */
 
@@ -174,6 +175,7 @@ const ticks = new Set();
 let last = 0;
 requestAnimationFrame(function tick(now) {
     requestAnimationFrame(tick);
+    lenis.raf(now);
     // Breath and light are so slow that 20 frames a second look smooth, as in the app
     if (now - last < 48 && voice.paused && phase !== "listen" && ![...awake].some(face => face.moving)) return;
     const dt = Math.min(0.05, (now - last) / 1000), time = now / 1000;
@@ -366,7 +368,7 @@ function arrive() {
     if (busy) fit();
     else rest();
 }
-addEventListener("scroll", arrive, { passive: true });
+lenis.on("scroll", arrive); // not the event of the window: a link jumps there first, for one frame
 addEventListener("resize", arrive);
 
 notch.addEventListener("pointerenter", () => { near = true; if (phase === "peek" && !busy) rest(); });

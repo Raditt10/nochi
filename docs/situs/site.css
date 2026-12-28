@@ -21,7 +21,6 @@
   --back: cubic-bezier(.3, 1.35, .5, 1);
   --out: cubic-bezier(.2, .7, .2, 1);
   color-scheme: dark;
-  scroll-behavior: smooth;
   transition: --a .7s, --b .7s, --deep .7s, --sun 1.2s var(--out);
 }
 
@@ -309,6 +308,5 @@ footer nav a { color: var(--ink); text-decoration: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { scroll-behavior: auto; }
   *, ::before, ::after, :root { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
 }
