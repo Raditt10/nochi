@@ -58,6 +58,12 @@ Logo.qml
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
 
+docs/index.html, docs/situs/
+    The website has a smaller copy of fonts/Rubik.ttf, four icons of
+    fonts/MaterialSymbolsRounded.ttf and the marks of Logo.qml, each under its
+    license above. The voice in docs/situs/suara/ is machine generated, with
+    the Supertonic 3 model.
+
 ----------------------------------------------------------------------
 Downloaded by install.sh, not part of this repository
 ----------------------------------------------------------------------

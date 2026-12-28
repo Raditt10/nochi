@@ -5,7 +5,7 @@
 # An answer is read aloud by a fake voice, numbers in words, and an error is not.
 # Then feeds the shelf: five slots, only files and pictures, and the user's own files stay as they are.
 # At last it saves a Gemini key on the settings page and does the same with a fake opencode, which never stops by itself.
-# In between it changes its colour, which has to last and must not call the AI.
+# In between it changes its colour, which has to last and must not call the AI. The website is only looked through.
 here=$(dirname "$(realpath "$0")"); T=$(mktemp -d); QS=$(command -v qs || command -v quickshell)
 trap 'kill $pid 2>/dev/null; rm -rf "$T"' EXIT
 mkdir -p "$T/.local/bin"; cp "$here"/*.qml "$here/prompt.md" "$T"; mkdir "$T/tts"
@@ -219,3 +219,8 @@ call ask loop; expect "a model that repeats itself is stopped" 'Sudah 100 langka
 touch "$T/.local/bin/opencode.slow"; page open; page pick google; page forget; page save "" > /dev/null; shows "forgets a key, even before the services are listed" "google|new|plan|F4||google|new,old"; [[ ! -e $keys/google ]] || fail "the key is still there"
 quiet
 stops "crashes, with opencode as well" kill -KILL $pid
+site=$here/docs/situs; html=$here/docs/index.html
+lacks=$({ grep -oE '(href|src)="situs/[^"]+' "$html" | sed 's/.*"situs.//'; grep -oE 'voice: "[a-z]+' "$site/site.js" | sed 's/.*"\(.*\)/suara\/\1.m4a/'; } | while read -r file; do [[ -s $site/$file ]] || echo "$file"; done
+    grep -ohE '(href="|url\()#[a-z-]+' "$html" "$site"/site.* | sed 's/.*#//' | sort -u | while read -r place; do grep -q "id=\"$place\"" "$html" || echo "#$place"; done
+    grep -oE '(pale|second): "#[0-9a-f]{6}' "$here/Settings.qml" | sed 's/.*"//' | while read -r colour; do grep -q "$colour" "$site/site.css" || echo "$colour"; done)
+[[ -z $lacks ]] && echo "ok: the website has all it names, and the colours of the app" || fail "the website lacks $lacks"
