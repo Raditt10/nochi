@@ -8,12 +8,14 @@ Terima kasih sudah mau membantu!
 git clone https://github.com/Raditt10/nochi.git
 cd nochi
 ./check.sh                                       # tes, tanpa biaya dan tanpa AI sungguhan
-shellcheck check.sh install.sh uninstall.sh nochi   # pemeriksaan skrip
+shellcheck ./*.sh nochi                          # pemeriksaan skrip
 ```
 
 `check.sh` butuh Quickshell, `jq`, dan `ffmpeg`. Tes berjalan tanpa jendela, dengan `HOME` sementara serta Claude, opencode, mikrofon, dan suara palsu, jadi pengaturan dan kuotamu aman. Ia tetap jalan walaupun model suaranya belum dipasang.
 
 Untuk melihat perubahanmu langsung, jalankan `./install.sh` dari folder kerjamu, lalu `./nochi`. Di caelestia, muat ulang dengan `Ctrl+Super+Alt+R`.
+
+`./appimage.sh` membuat `Nochi-x86_64.AppImage`. Butuh Docker, karena semuanya dibangun di dalam wadah AlmaLinux 9 supaya jalan juga di distro yang lebih tua.
 
 ## Pedoman kode
 

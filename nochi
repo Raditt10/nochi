@@ -1,15 +1,34 @@
 #!/bin/bash
 # Starts Nochi on a desktop without caelestia. With a word, tells the one that runs: talk, ask "…", state, stop
 here=$(dirname "$(realpath "$0")")
-qs=$(command -v qs || command -v quickshell) || { echo "Quickshell belum terpasang, lihat docs/panduan/instalasi.md." >&2; exit 1; }
+[ ! -d "$here/usr/bin" ] || PATH=$PATH:$here/usr/bin # what the AppImage brings along, for computers that do not have it
+qs=$(PATH=$here/usr/bin:$PATH; command -v qs || command -v quickshell) || { echo "Quickshell belum terpasang, lihat docs/panduan/instalasi.md." >&2; exit 1; }
+running=$("$qs" list --all --json 2> /dev/null | jq '[.[] | select(.shell_id == "nochi").pid][0] // empty' 2> /dev/null) # from whatever folder
 
 case ${1:-} in
 "")
+    ! qs -c caelestia ipc call nochi state > /dev/null 2>&1 || { echo "Nochi sudah ada di caelestia."; exit; }
+    if [ "$here" -ef "${APPDIR:-}" ]; then
+        data=${XDG_DATA_HOME:-$HOME/.local/share} config=${XDG_CONFIG_HOME:-$HOME/.config}
+        # The first start, or a newer file, puts Nochi into the menu and the login. With TryExec both forget it once the file is deleted.
+        if ! grep -qsxF "TryExec=$APPIMAGE" "$data/applications/nochi.desktop" && [ ! -e "$config/quickshell/caelestia/modules/nochi" ]; then
+            mkdir -p "$data/applications" "$data/nochi" "$config/autostart"
+            cp "$here/nochi.svg" "$data/nochi/"
+            entry=$(<"$here/nochi.desktop")
+            # shortcut: a path with " $ ` \ or % in it breaks these lines, escape them when somebody has one
+            entry=${entry//Exec=nochi/"Exec=\"$APPIMAGE\""}
+            tee "$data/applications/nochi.desktop" > "$config/autostart/nochi.desktop" <<< "${entry/Icon=nochi/"Icon=$data/nochi/nochi.svg
+TryExec=$APPIMAGE"}"
+            [ -z "$running" ] || "$qs" kill --pid "$running"
+            running=
+        fi
+    fi
+    [ -z "$running" ] || { echo "Nochi sudah jalan."; exit; }
     # These have no layer-shell, the way to put a panel on a Wayland screen. As an X11 program it works there too.
     [[ $XDG_CURRENT_DESKTOP != *@(GNOME|Cinnamon|Pantheon)* ]] || export QT_QPA_PLATFORM=xcb
     # Started with & in a script it would ignore the signal that ends a recording
-    exec env --default-signal=INT "$qs" -p "$here" --no-duplicate
+    exec env --default-signal=INT "$qs" -p "$here"
     ;;
-stop) exec "$qs" -p "$here" kill ;;
-*) exec "$qs" -p "$here" ipc call nochi "$@" ;;
+stop) exec "$qs" kill --pid "${running:?Nochi belum jalan}" ;;
+*) exec "$qs" ipc --pid "${running:?Nochi belum jalan}" call nochi "$@" ;;
 esac

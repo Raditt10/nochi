@@ -5,6 +5,7 @@ Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](htt
 ## [Belum dirilis]
 
 ### Ditambahkan
+- AppImage: satu file yang sudah berisi semuanya, dari Quickshell, model suara, sampai opencode. Unduh, izinkan dijalankan, lalu klik dua kali. Nochi masuk ke menu aplikasi dan login dengan sendirinya, dan hilang dari keduanya begitu filenya dihapus.
 - Situs di <https://raditt10.github.io/nochi/>, dengan contoh yang bisa diklik dan didengar.
 - Tepuk tangan dua kali untuk memanggil Nochi. Saat dinyalakan di halaman pengaturan, Nochi belajar dulu dari dua tepukanmu, jadi mikrofon yang pelan pun bisa. Bawaannya mati, karena mikrofon harus tetap terbuka selama Nochi menunggu.
 - Saat Nochi menunggu, kedua matanya menyala dalam warna pilihanmu. Di Hyprland, keduanya mengikuti kursor di seluruh layar.

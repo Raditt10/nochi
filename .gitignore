@@ -1,5 +1,6 @@
-# Downloaded or built by install.sh
+# Downloaded or built by install.sh and appimage.sh
 /.build/
+/*.AppImage
 /stt/
 /tts/*
 !/tts/src/

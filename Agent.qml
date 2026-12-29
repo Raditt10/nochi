@@ -261,7 +261,7 @@ Scope {
             else if (root.active && root.reply && !code)
                 root.finish(root.reply.trim(), false);
             else if (root.active && code === 127)
-                root.finish(`${root.provider === "claude" ? "Claude Code" : "opencode"} belum terpasang. Caranya ada di README Nochi.`, true);
+                root.finish(`${root.provider === "claude" ? "Claude Code" : "opencode"} belum terpasang. Pasang dulu, atau pilih AI lain di pengaturan.`, true);
             else if (root.active)
                 root.finish(root.explain() || (code ? `${root.label} berhenti (kode ${code}).` : `${root.label} tidak memberi jawaban. Coba lagi, atau pilih model lain.`), true);
         }

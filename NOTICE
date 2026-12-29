@@ -80,5 +80,26 @@ Supertonic 3 model                     BigScience Open RAIL-M, see tts/LICENSE a
 ONNX Runtime                           MIT License
 JSON for Modern C++                    MIT License
 
+----------------------------------------------------------------------
+Packed into Nochi-x86_64.AppImage, together with all of the above
+----------------------------------------------------------------------
+
+Quickshell 0.3.2 (https://github.com/quickshell-mirror/quickshell)    LGPL-3.0
+Qt 6.10.3 (https://download.qt.io/archive/qt/6.10/6.10.3/)            LGPL-3.0
+FFmpeg 8.1.4 (https://ffmpeg.org/releases/), only to read pictures    LGPL-2.1 or later
+opencode (https://github.com/anomalyco/opencode)                      MIT License
+jq (https://github.com/jqlang/jq)                                     MIT License
+AppImage runtime (https://github.com/AppImage/type2-runtime)          MIT License
+ICU, and jemalloc, GLib, libgomp, libwayland, libxcb, libxkbcommon and
+xcb-util from AlmaLinux 9 (https://repo.almalinux.org/vault/)
+
+Nothing in them was changed. appimage.sh builds the file from these sources,
+and usr/licenses/ in it has the license of each. To look inside, or to put
+another version of one of them there:
+./Nochi-x86_64.AppImage --appimage-extract
+
+The voice model may not be used for what Attachment A of tts/LICENSE rules out.
+Whoever passes the file on has to pass on that condition as well.
+
 All product names, logos and brands are property of their respective owners.
 Their use here does not imply endorsement.

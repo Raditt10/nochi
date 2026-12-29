@@ -17,7 +17,7 @@ jobs:
       - name: Jalankan ShellCheck
         run: |
           shellcheck --version
-          shellcheck check.sh install.sh uninstall.sh nochi
+          shellcheck ./*.sh nochi
 
   patch:
     name: Sambungan ke caelestia
@@ -49,13 +49,16 @@ jobs:
           useradd -m tamu
           chown -R tamu .
           su tamu -c 'XDG_RUNTIME_DIR=$(mktemp -d) ./check.sh'
-      - name: Nyalakan di Sway, tanpa caelestia
+      - name: Nyalakan di Sway seperti AppImage, tanpa caelestia
         run: |
           setcap -r /usr/bin/sway # a container may not run it with that privilege
           su tamu -c '
             export XDG_RUNTIME_DIR=$(mktemp -d) WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
             sway -c /dev/null & sleep 3
-            export WAYLAND_DISPLAY=wayland-1
-            ./nochi &
-            for _ in $(seq 40); do ./nochi state | grep idle && exit; sleep 0.5; done
-            exit 1'
+            export WAYLAND_DISPLAY=wayland-1 APPDIR=$PWD APPIMAGE="/tmp/Nochi (1).AppImage"
+            sed -i "s#@NOCHI@/##" nochi.desktop # like appimage.sh
+            mkdir stt && ln -s /bin/true stt/whisper-cli # hears nothing
+            state() { for _ in $(seq 40); do ./nochi state | grep "$1" && return; sleep 0.5; done; ./nochi state; exit 1; }
+            ./nochi & state idle
+            ./nochi talk; state "menangkap kata"
+            for file in ~/.local/share/applications ~/.config/autostart; do grep -xF "Exec=\"$APPIMAGE\"" $file/nochi.desktop || exit 1; done'
