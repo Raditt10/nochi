@@ -34,6 +34,7 @@ Hanya kotak Claude Code dan opencode yang berhubungan dengan internet. Sisanya b
 - Suara direkam 16 kHz mono oleh `pw-record` dari masukan bawaan PipeWire.
 - Akhir ucapan ditentukan dari kerasnya suara dibanding bising ruangan, yang diukur terus selama merekam. Diam dua detik berarti selesai.
 - Penyalinnya whisper.cpp dengan model `large-v3-turbo` yang dipadatkan (q5_0). Model kecil kedua, Silero VAD, membuang bagian yang hening. Tanpa itu, Whisper suka mengarang kalimat dari keheningan.
+- Model sebesar itu (547 MB) dipilih demi ketelitian, karena Nochi langsung mengerjakan apa yang didengarnya. Pada 30 rekaman orang Indonesia dari [FLEURS](https://huggingface.co/datasets/google/fleurs), kata yang salah disalin 7,9%, sedangkan dengan model `small` (181 MB) 15,9%. Memadatkan `large-v3-turbo` lebih jauh lagi juga menambah kesalahannya.
 - Whisper selalu mendengarkan 30 detik penuh. Nochi memendekkannya sesuai panjang rekaman, jadi perintah pendek selesai kira-kira dua kali lebih cepat.
 - Nama folder di `projects` diberikan sebagai petunjuk ejaan.
 
@@ -102,12 +103,20 @@ Isi notch, `Notch.qml`, tidak tahu di desktop mana ia berada. Yang menempatkanny
 
 ## Isi AppImage
 
-AppImage adalah satu file berisi folder yang dibuka langsung di tempatnya, tanpa diekstrak. Di dalamnya ada berkas Nochi yang sama, ditambah semua yang biasanya disiapkan sendiri:
+AppImage adalah satu file berisi folder yang dibuka langsung di tempatnya, tanpa diekstrak. Di dalamnya ada berkas Nochi yang sama, ditambah semua yang biasanya disiapkan sendiri. Itu yang membuatnya sekitar 800 MB:
 
-- **Quickshell dan Qt**, hanya bagian yang dipakai Nochi,
-- **whisper.cpp dan modelnya**, dengan varian untuk tiap generasi prosesor dan satu untuk Vulkan. Yang cocok dipilih saat berjalan,
-- **suara Nochi dan modelnya**,
-- **opencode**, `jq`, dan `ffmpeg` kecil yang hanya bisa membaca gambar. Kalau komputermu sudah punya, yang dipakai milikmu.
+| Isi | Ukuran di dalam file |
+| :--- | ---: |
+| Model pendengaran: Whisper `large-v3-turbo` dan Silero VAD | 503 MB |
+| Model suara Nochi: Supertonic 3 | 118 MB |
+| opencode, untuk ChatGPT, Gemini, dan layanan lain | 117 MB |
+| Quickshell dan Qt, hanya bagian yang dipakai Nochi, serta `jq` dan `ffmpeg` kecil yang hanya bisa membaca gambar | 35 MB |
+| Mesin pendengaran dan suara: whisper.cpp dan ONNX Runtime | 27 MB |
+| Nochi: wajah, notch, dan pengaturan | 0,2 MB |
+
+whisper.cpp dibawa dalam varian untuk tiap generasi prosesor dan satu untuk Vulkan, lalu yang cocok dipilih saat berjalan. Kalau komputermu sudah punya opencode, `jq`, atau `ffmpeg`, yang dipakai milikmu.
+
+Ukuran file bukan pemakaian RAM. Yang dimuat hanya bagian yang sedang dipakai, dan [saat Nochi diam](#bicara) tidak ada model yang tinggal di RAM.
 
 Driver kartu grafis, PipeWire, dan pustaka dasar desktop tetap dari komputermu, karena harus cocok dengan sistemnya.
 

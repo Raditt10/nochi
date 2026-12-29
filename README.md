@@ -49,9 +49,9 @@
 
 ### Satu file, tinggal dibuka
 
-Quickshell, model suara, dan opencode sudah ada di dalamnya, jadi tidak ada yang perlu dipasang atau dibangun.
+Quickshell, model suara, dan opencode sudah ada di dalamnya, jadi tidak ada yang perlu dipasang atau dibangun. Karena itu filenya sekitar 800 MB. Kode Nochi sendiri hanya 0,2 MB, [selebihnya](./docs/panduan/cara-kerja.md#isi-appimage) terutama model untuk mendengar dan bicara tanpa internet.
 
-1. Unduh **[Nochi-x86_64.AppImage](https://github.com/Raditt10/nochi/releases/latest/download/Nochi-x86_64.AppImage)** (sekitar 800 MB).
+1. Unduh **[Nochi-x86_64.AppImage](https://github.com/Raditt10/nochi/releases/latest/download/Nochi-x86_64.AppImage)**.
 2. Izinkan filenya dijalankan: klik kanan, **Properti**, lalu nyalakan izin menjalankannya sebagai program. Dari terminal: `chmod +x Nochi-x86_64.AppImage`.
 3. Klik dua kali. Nochi muncul di tengah atas layar, masuk ke menu aplikasi, dan berikutnya menyala sendiri saat kamu login.
 4. Klik gerigi di notch, pilih AI-mu, lalu tempel API key-nya. Untuk Claude, pasang [Claude Code](https://claude.com/product/claude-code) dan login di sana dulu.
