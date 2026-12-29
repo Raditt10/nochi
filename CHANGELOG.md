@@ -15,6 +15,7 @@ Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](htt
 - Selain Claude, AI mengerjakan tugasnya sendiri tanpa sub-agen, supaya batas 100 langkah dan biaya yang tampil selalu benar.
 
 ### Diperbaiki
+- Di luar caelestia, Nochi bisa menyalin ucapan, bersuara, dan membaca `prompt.md` lagi. Sejak v1.1.0 ketiganya dicari di alamat yang salah, jadi setiap perintah berakhir dengan "Transkripsi gagal (kode 127)". Kalau Nochi sudah terpasang, jalankan `git pull && ./install.sh`.
 - ChatGPT, Gemini, dan layanan lain jalan dengan opencode 2. Versi itu mengubah perintahnya, jadi sebelumnya daftar model selalu gagal dimuat.
 - Di opencode 1 yang baru dipasang, daftar model tidak lagi macet. Dulu unduhan pertamanya dihentikan setelah 20 detik, dan itu menahan unduhan berikutnya.
 - Tombol ✓ membuka daftar model kalau modelnya belum dipilih. Pesan tentang apa yang kurang pindah ke bagian atas, supaya langsung terlihat.

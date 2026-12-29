@@ -24,7 +24,7 @@ Item {
     }
     readonly property var tones: new Proxy({}, { get: (_, role) => accent[role] ?? colours[role] })
 
-    readonly property string here: Qt.resolvedUrl(".").toString().replace("file://", "")
+    readonly property string here: Qt.resolvedUrl(".").toString().replace("file://", "").replace(/\/?$/, "/") // without the last / when shell.qml loads this
     readonly property string home: Quickshell.env("HOME")
     readonly property string wav: `${Quickshell.env("XDG_RUNTIME_DIR")}/nochi.wav`
 
