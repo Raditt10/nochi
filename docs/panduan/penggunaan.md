@@ -78,7 +78,7 @@ Di desktop lain, nyalakan Nochi dari menu aplikasi. Untuk mematikannya, klik kan
 - **Jendela layar penuh:** notch bersembunyi, dan muncul di atasnya hanya kalau ada yang perlu dilihat.
 - **X11 dan GNOME:** apakah notch tertutup jendela layar penuh bergantung pada desktopnya.
 - **Dashboard caelestia terbuka:** notch mundur supaya tidak bertumpuk.
-- **Lima menit tidak dipakai:** Nochi tertidur. Arahkan kursor untuk membangunkannya.
+- **Lima menit tidak dipakai:** Nochi tertidur. Arahkan kursor ke notch untuk membangunkannya. Di Hyprland, Nochi bangun begitu kursor bergerak, dan baru tertidur setelah kursornya diam lima menit.
 - **Lebih dari satu layar:** Nochi hanya ada di layar pertama.
 
 ## Dari terminal

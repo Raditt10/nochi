@@ -3,6 +3,7 @@
 # Runs a copy of the notch without a window, with a fake Claude and microphone: an answer, a follow-up sent at once,
 # a rejected login, silence (must not reach Claude), and a task whose command must stop when the shell restarts or crashes.
 # An answer is read aloud by a fake voice, numbers in words, and an error is not.
+# At rest the eyes follow the pointer, which a fake Hyprland knows.
 # Then feeds the shelf: five slots, only files and pictures, and the user's own files stay as they are.
 # At last it saves a Gemini key on the settings page and does the same with a fake opencode of both versions, which never stops by itself.
 # In between it changes its colour, which has to last and must not call the AI. The website is only looked through.
@@ -11,7 +12,7 @@ trap 'kill $pid 2>/dev/null; rm -rf "$T"' EXIT
 mkdir -p "$T/.local/bin"; cp "$here"/*.qml "$here/prompt.md" "$T"; mkdir "$T/tts"
 [ -x "$here/stt/whisper-cli" ] && ln -s "$here/stt" "$T" || { mkdir "$T/stt"; ln -s /bin/true "$T/stt/whisper-cli"; } # hears nothing either, for a copy without the models
 sed -i "s#Quickshell.env(\"HOME\")#\"$T\"#; s#string wav: .*#string wav: \"$T/nochi.wav\"#; s/name: \"nochi\"/name: \"nochi-check\"/
-    s/Mpris.players.values/[]/" "$T/Notch.qml"
+    s/Mpris.players.values/[]/; s#path: Quickshell.env(\"HYPRLAND.*#path: \"$T/pointer\"#" "$T/Notch.qml"
 sed -i "s/interval: 60000/interval: 500/" "$T/Agent.qml"
 cat > "$T/shell.qml" <<E2 # loads it the way caelestia does, plus a shelf and a settings page to use without a mouse
 import QtQuick
@@ -29,6 +30,27 @@ ShellRoot {
             notch.item.phase = "settings";
             page.paint(accent);
             page.save();
+        }
+        function look(pointer: string): string {
+            root.pointer = pointer;
+            const { look } = Array.from(notch.item.children).find(child => child.look);
+            return [look.x.toFixed(1), look.y.toFixed(1)].join(" ");
+        }
+    }
+    property string pointer: "0, 0"
+    SocketServer {
+        active: true
+        path: "$T/pointer"
+        handler: Socket {
+            id: hyprland
+            parser: SplitParser {
+                splitMarker: ""
+                onRead: question => {
+                    hyprland.write(question === "cursorpos" ? root.pointer : "unknown request");
+                    hyprland.flush();
+                    hyprland.connected = false;
+                }
+            }
         }
     }
     Shelf { id: shelf; colours: root.colours; folder: "$T/belly" }
@@ -138,7 +160,7 @@ E2
 chmod +x "$T/.local/bin"/* "$T/tts/suara"
 # Without PipeWire it cannot open the real microphone. A background job ignores the signal that ends a recording, unless told not to.
 # The real Claude and opencode are left out of the PATH, a check must never cost anything.
-start() { PATH="$T/.local/bin:/usr/local/bin:/usr/bin:/bin" PIPEWIRE_REMOTE=none env --default-signal=INT "$QS" -p "$T" -n >>"$T/log" 2>&1 & pid=$!; }
+start() { rm -f "$T/pointer"; PATH="$T/.local/bin:/usr/local/bin:/usr/bin:/bin" PIPEWIRE_REMOTE=none env --default-signal=INT "$QS" -p "$T" -n >>"$T/log" 2>&1 & pid=$!; }
 # Two only come up without a screen, and one when Arch has a newer Qt than the one its Quickshell was built with.
 quiet() { ! grep -E 'WARN|ERROR' "$T/log" | grep -vE 'pipewire|wl_display|[Gg]lobal_?[Ss]hortcut|built against Qt' || fail "warnings"; }
 
@@ -178,7 +200,15 @@ holds() {
 }
 notch() { "$QS" -p "$T" ipc call notch "$@" 2>/dev/null; }
 wears() { [[ $(notch colour) == "$2" ]] && echo "ok: $1" || { notch colour; fail "$1"; }; }
+looks() {
+    for _ in {1..30}; do
+        [[ $(notch look "$2") == "$3" ]] && echo "ok: $1" && return
+        sleep .1
+    done
+    notch look "$2"; fail "$1"
+}
 start; expect "loads" '"phase":"idle"'; wears "purple is the default" "#bfc1ff"
+looks "at rest it looks at the pointer" "-9999, 9999" "-1.0 1.0"; looks "wherever that goes" "9999, -9999" "1.0 -1.0" # far away, for a screen of any size
 call ask one; expect "answer" '"answer":"one --append'
 call ask two; expect "follow-up sent at once" '"answer":"two --resume s1"'
 call ask "Port 5173 dan 21, Rp1.500, 9,7%, jam 14.30, v24.1.0, app.js di /a/b.md, **oke** ✅ 07"

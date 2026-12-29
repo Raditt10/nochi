@@ -35,6 +35,8 @@ Wajahnya digambar dengan kode di `Face.qml`, tanpa gambar.
 | Arah telinga di tiap ekspresi | `pose` di `Ear`. 1 berarti tegak, -1 berarti terkulai. |
 | Ukuran mata di tiap ekspresi | `open` di `Eye` |
 | Kemiringan kepala | `tilt` di `body` |
+| Cahaya mata saat menunggu | Dua `Light` pertama di `Eye`. `blur` adalah lebar sebarannya. |
+| Jarak lirikan mata | `reach`. Angka pertama untuk saat menunggu. |
 
 ## Warna
 

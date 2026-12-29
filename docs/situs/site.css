@@ -79,6 +79,10 @@ stop.glow { stop-color: color-mix(in srgb, var(--a) 60%, var(--b)); }
 .face .head { transition: opacity .2s; }
 #notch[data-phase="peek"] .face { left: calc(50% - 24px); top: -10.5px; }
 #notch[data-phase="peek"] .head { opacity: 0; }
+/* On their own the eyes are two small lights. A pale colour would fade to grey on black */
+#notch[data-phase="peek"] .face { filter: drop-shadow(0 0 1.5px hsl(from var(--a) h 100% 70% / .7)) drop-shadow(0 0 4px hsl(from var(--a) h 100% 70% / .8)); }
+#notch[data-phase="peek"] .eye ellipse { fill: url(#f-lit); }
+#notch[data-phase="peek"] .eye path { stroke: var(--a); }
 .line { position: absolute; inset: 0 10px auto 66px; height: 46px; display: flex; align-items: center; gap: 6px; overflow: hidden; transition: opacity .18s; }
 .label { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .time { color: var(--soft); font-size: 12px; font-feature-settings: "tnum"; margin-right: 4px; }

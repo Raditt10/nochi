@@ -6,9 +6,11 @@ Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](htt
 
 ### Ditambahkan
 - Situs di <https://raditt10.github.io/nochi/>, dengan contoh yang bisa diklik dan didengar.
+- Saat Nochi menunggu, kedua matanya menyala dalam warna pilihanmu. Di Hyprland, keduanya mengikuti kursor di seluruh layar.
 
 ### Diubah
 - Logo baru: kepala Nochi dari satu garis cahaya, dengan huruf yang digambar sendiri. Ikon di menu aplikasi ikut berganti.
+- Di Hyprland, Nochi baru tertidur setelah kursornya diam lima menit, dan bangun begitu kursor bergerak.
 - Selain Claude, AI mengerjakan tugasnya sendiri tanpa sub-agen, supaya batas 100 langkah dan biaya yang tampil selalu benar.
 
 ### Diperbaiki

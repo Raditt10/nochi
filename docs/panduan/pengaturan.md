@@ -100,7 +100,7 @@ Volumenya mengikuti volume komputer. Tinggi dan kecepatannya bisa diubah di [Kus
 
 <img src="gambar/warna.webp" alt="Nochi sedang mendengarkan dalam empat warna: ungu, biru, pink, dan kuning" width="620">
 
-Ada empat warna: **ungu** (bawaan), **biru**, **pink**, dan **kuning**. Yang berubah adalah cahaya di bibir dan matanya, tombol, serta gelombang suara. Latar notch tidak ikut berubah, supaya tetap menyatu dengan bingkai caelestia.
+Ada empat warna: **ungu** (bawaan), **biru**, **pink**, dan **kuning**. Yang berubah adalah cahaya di bibir dan matanya, tombol, serta gelombang suara. Saat Nochi menunggu, kedua matanya menyala dalam warna itu. Latar notch tidak ikut berubah, supaya tetap menyatu dengan bingkai caelestia.
 
 Warna berganti dan tersimpan begitu diklik, tanpa ✓, dan tetap sama setelah komputer dinyalakan ulang.
 

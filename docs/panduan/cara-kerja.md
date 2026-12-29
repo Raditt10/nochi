@@ -22,7 +22,7 @@ Hanya kotak Claude Code dan opencode yang berhubungan dengan internet. Sisanya b
 
 | Fase | Yang terjadi | Berikutnya |
 | :--- | :--- | :--- |
-| `idle` | Menunggu. Hanya matanya yang terlihat. | `listen` atau `settings` |
+| `idle` | Menunggu. Hanya [matanya](#mata-yang-mengikuti-kursor) yang terlihat. | `listen` atau `settings` |
 | `listen` | Merekam, dan menghentikan musik. | `transcribe`, atau `idle` kalau batal |
 | `transcribe` | whisper.cpp menyalin rekaman, lalu rekamannya dihapus. | `work`, atau `done` kalau tidak ada kata |
 | `work` | AI bekerja. Langkahnya tampil satu per satu. | `done` |
@@ -69,6 +69,12 @@ Model pendengaran dan suara hanya dimuat selama dipakai. Saat Nochi diam, tidak 
 ## Slot file
 
 `Shelf.qml` menyimpan lima alamat file di `~/.local/share/nochi/shelf.json`. Isi filenya tidak disalin, kecuali gambar dari browser, karena gambar itu memang belum punya file. Pratinjaunya dibuat `ffmpeg` dalam proses terpisah.
+
+## Mata yang mengikuti kursor
+
+Di Wayland, program hanya tahu letak kursor saat kursor itu ada di atas jendelanya sendiri. Karena itu, di Hyprland `Notch.qml` menanyakan letaknya (`cursorpos`) lewat soket Hyprland: 25 kali per detik selama kursor bergerak, dan sekitar 7 kali per detik saat diam. Selama Nochi terbuka, dimatikan, atau tertutup jendela layar penuh, ia tidak bertanya sama sekali.
+
+Desktop lain tidak punya pertanyaan yang sama. Di sana matanya melirik ke sana kemari dengan sendirinya.
 
 ## Jendelanya
 
@@ -120,4 +126,5 @@ Kode Nochi sendiri tidak masuk ke caelestia. `Wrapper.qml` memuatnya lewat alama
 - batas tiap izin,
 - API key hanya bisa dibaca pemiliknya,
 - slot tidak pernah mengubah file asli,
+- matanya mengikuti kursor,
 - warna yang dipilih bertahan setelah Nochi dimuat ulang atau crash.

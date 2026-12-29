@@ -274,8 +274,55 @@ Item {
 
     Timer {
         interval: 300000
-        running: root.phase === "idle" && !hover.hovered
+        running: root.phase === "idle" && !hover.hovered && !moved.running
         onTriggered: root.drowsy = true
+    }
+
+    // At rest it watches the pointer, wherever that is. Wayland only shows it to the window below, so Hyprland is asked.
+    // shortcut: on other desktops the eyes just glance around, until one of them can be asked too
+    Socket {
+        id: pointer
+
+        property string place
+
+        path: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ? `${Quickshell.env("XDG_RUNTIME_DIR")}/hypr/${Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")}/.socket.sock` : ""
+        onConnectionStateChanged: {
+            if (connected) {
+                write("cursorpos");
+                flush();
+            }
+        }
+        onError: {
+            if (!place)
+                path = ""; // nobody there
+        }
+        parser: SplitParser {
+            splitMarker: ""
+            onRead: answer => {
+                pointer.connected = false; // before Hyprland does it, which Quickshell would write in its log every time
+                const [x, y] = answer.split(",").map(Number);
+                if (answer === pointer.place || isNaN(x + y))
+                    return;
+                pointer.place = answer;
+                const away = (place, length) => (place - length / 2) / Math.hypot(place - length / 2, length / 4);
+                face.glance = Qt.point(away(x - root.Screen.virtualX, root.Screen.width), away(y - root.Screen.virtualY, root.Screen.height)); // straight ahead is the middle of the screen
+                root.drowsy = false;
+                moved.restart();
+            }
+        }
+    }
+
+    Timer {
+        interval: moved.running ? 40 : 150
+        repeat: true
+        running: root.compact && root.visible && pointer.path !== ""
+        onTriggered: pointer.connected = true
+    }
+
+    Timer {
+        id: moved // the pointer, a moment ago
+
+        interval: 2000
     }
 
     NumberAnimation {
@@ -327,7 +374,7 @@ Item {
                 face.blink();
             else if (working)
                 face.glance = Qt.point(face.glance.x > 0 ? -0.8 : 0.8, 0.7);
-            else
+            else if (!moved.running)
                 face.glance = face.glance.x ? Qt.point(0, 0) : Qt.point(Math.random() * 2 - 1, Math.random() - 0.5);
         }
     }
@@ -396,7 +443,7 @@ Item {
         y: root.compact ? -10.5 : 3
         accent: root.tones.m3primaryFixedDim
         accent2: root.tones.m3tertiaryFixedDim
-        eyes: root.compact ? root.tones.m3onSurface : "white"
+        eyes: root.compact ? root.tones.m3primary : "white"
         peeking: root.compact
         attentive: hover.hovered
         level: root.phase === "listen" ? root.levels[27] : 0
@@ -411,7 +458,7 @@ Item {
             if (!root.feeding && root.phase === "transcribe")
                 return Qt.point(0.4, -1);
             if (!root.feeding && (!hover.hovered || root.phase === "work"))
-                return glance;
+                return root.compact && dots.count ? Qt.point(glance.x, (glance.y - 1) / 2) : glance; // not down into the dots
             const p = root.feeding ? dropArea.drag : hover.point.position;
             const clamp = v => Math.max(-1, Math.min(1, v));
             return Qt.point(clamp((p.x - x - 24) / 90), clamp((p.y - y - 23) / 30));
@@ -431,7 +478,7 @@ Item {
             required property int index
             readonly property real side: index - (dots.count - 1) / 2
 
-            x: face.x + 22.5 + side * 5
+            x: face.x + 22.5 + face.turn + side * 5
             y: face.y + 30.5 - side * side * 0.5
             width: 3
             height: 3

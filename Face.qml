@@ -8,9 +8,12 @@ Item {
     id: root
 
     property string mood: "idle" // idle, listen, think, work, happy, sad, sleep
-    property bool peeking // only the eyes show, the head stays behind the frame
+    property bool peeking // only the eyes show, as two small lights, the head stays behind the frame
     property bool attentive // somebody is near
     property point look: Qt.point(0, 0) // where it looks, -1..1 on each axis
+    property point gaze // where its eyes are, on the way there
+    property real reach: peeking ? 8 : 3 // how far they go to the side, on their own they have more room
+    readonly property real turn: gaze.x * reach
     property real level: 0 // mic level 0..1, moves the ears
     property real loudness: 0 // of its own voice 0..1, moves the mouth
     property color accent: "#bfc1ff"
@@ -74,6 +77,20 @@ Item {
     }
 
     Behavior on eyes { ColorAnimation { duration: 200 } }
+    Behavior on reach { NumberAnimation { duration: 200 } }
+
+    // On their own the eyes are so small that 25 steps a second look smooth, and they may have to follow the pointer all day
+    Timer {
+        interval: root.peeking ? 40 : 16
+        repeat: true
+        running: root.gaze.x !== root.look.x || root.gaze.y !== root.look.y
+        onTriggered: {
+            const x = root.look.x - root.gaze.x;
+            const y = root.look.y - root.gaze.y;
+            const part = root.peeking ? 0.5 : 0.25;
+            root.gaze = Math.hypot(x, y) < 0.01 ? root.look : Qt.point(root.gaze.x + x * part, root.gaze.y + y * part);
+        }
+    }
 
     SequentialAnimation {
         id: blinking
@@ -140,14 +157,13 @@ Item {
         })[root.mood] ?? (root.attentive ? 0.6 : 0)
         property real twitch
         readonly property real up: pose + root.loudness * 0.5 - twitch
-        property real out: -side * root.look.x * 0.5 // the head turns under them
+        property real out: root.peeking ? 0 : -side * root.gaze.x * 0.5 // the head turns under them
 
         function flick(): void {
             flicking.restart();
         }
 
         Behavior on pose { SpringAnimation { spring: 4.5; damping: 0.28; epsilon: 0.01 } }
-        Behavior on out { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         SequentialAnimation {
             id: flicking
@@ -170,6 +186,17 @@ Item {
         PathSvg { path: "M 3.4 26 C 3.4 19 5.8 14.4 7.6 10.2 L 40.4 10.2 C 42.2 14.4 44.6 19 44.6 26 C 44.6 33.4 37.4 36 24 36 C 10.6 36 3.4 33.4 3.4 26 Z" }
     }
 
+    component Light: RectangularShadow {
+        property real strength: 1
+
+        anchors.centerIn: parent
+        radius: width / 2
+        color: Qt.tint(Qt.hsla(root.accent.hslHue, 1, 0.7, 1), Qt.alpha(root.accent2, 0.25)) // a pale colour fades to grey on black
+        opacity: root.peeking ? strength : 0
+
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+    }
+
     component Eye: Item {
         id: eye
 
@@ -180,21 +207,23 @@ Item {
             think: Qt.size(6, 9),
             work: Qt.size(6.2, 7)
         })[root.mood] ?? Qt.size(5.8, 10.6)
-        property real openWidth: open.width * (1 - 0.18 * Math.max(0, side * root.look.x)) // the far one is narrower
+        property real openWidth: open.width
         property real openHeight: open.height
         property real shut: root.shut ? 1 : 0 // an eye closes to a line, and the line bends into a smile
 
         width: 12
         height: 14
-        x: 18 + side * 6.7 + root.look.x * 3
-        y: 16 + root.look.y * 2
-        transform: Scale { origin.x: 6; xScale: -eye.side }
+        x: 18 + side * 6.7 + root.turn
+        y: 16 + root.gaze.y * 2
+        transform: Scale { origin.x: 6; xScale: -eye.side * (1 - 0.18 * Math.max(0, eye.side * root.gaze.x)) } // the far one is narrower
 
-        Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-        Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         Behavior on openWidth { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
         Behavior on openHeight { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
         Behavior on shut { NumberAnimation { duration: 300; easing.type: Easing.OutBack } }
+
+        // Close around the eye and further out, but gone before the edge of the notch
+        Light { width: eye.openWidth + 3 * eye.shut; height: oval.ry * 1.1; blur: 8 }
+        Light { width: eye.openWidth + 3 * eye.shut; height: oval.ry * 2; blur: 6 }
 
         Shape {
             id: oval
@@ -215,6 +244,8 @@ Item {
                 }
                 PathAngleArc { centerX: 6; centerY: 7; radiusX: eye.openWidth / 2; radiusY: oval.ry; sweepAngle: 360 }
             }
+
+            Light { width: 1.8; height: oval.ry; blur: 3; color: "white"; strength: root.eyes.hslLightness } // white hot, but not in the dark eyes of a light theme
         }
 
         Shape {

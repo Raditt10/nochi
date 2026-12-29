@@ -45,7 +45,7 @@ class Face {
         svg.setAttribute("aria-hidden", "true");
         svg.innerHTML = `<g><g class="head"><ellipse class="glow" cx="24" rx="29" ry="13" fill="url(#f-glow)"/><path d="${JAW}" fill="url(#f-lip)"/>
             <g><path d="${JAW}" fill="url(#f-throat)"/><path d="${TONGUE}" fill="#f4b2e2"/></g><path fill="url(#f-rim)"/><path transform="translate(0 .5)" fill="url(#f-head)"/></g>
-            ${[-1, 1].map(() => `<g><ellipse cx="6" cy="7" fill="url(#f-eye)"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`).join("")}</g>`;
+            ${[-1, 1].map(() => `<g class="eye"><ellipse cx="6" cy="7" fill="url(#f-eye)"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`).join("")}</g>`;
         this.body = svg.firstChild;
         const [head, left, right] = this.body.children;
         [this.glow, this.lip, this.throat, this.rim, this.skin] = head.children;
@@ -55,10 +55,11 @@ class Face {
         this.squash = new Spring(0, 420, 14);
         this.lift = new Spring(0, 260, 12);
         this.look = [new Spring(0, 160, 24), new Spring(0, 160, 24)];
+        this.reach = new Spring(3, 160, 24); // on their own the eyes have more room
         this.open = [new Spring(5.8, 260, 22), new Spring(10.6, 260, 22)];
         this.shut = new Spring(0, 240, 22);
         this.mouth = new Spring(0, 320, 26);
-        this.springs = [...this.ears, this.tilt, this.squash, this.lift, ...this.look, ...this.open, this.shut, this.mouth];
+        this.springs = [...this.ears, this.tilt, this.squash, this.lift, ...this.look, this.reach, ...this.open, this.shut, this.mouth];
         this.lid = 1;
         this.level = 0; // of what it hears
         this.loudness = 0; // of its own voice
@@ -141,10 +142,12 @@ class Face {
         this.open[0].to = w;
         this.open[1].to = h;
         this.shut.to = SHUT.includes(name) ? 1 : 0;
+        this.reach.to = hidden ? 8 : 3;
+        const turn = x * this.reach.step(dt);
         const wide = this.open[0].step(dt), high = this.open[1].step(dt), shut = clamp(this.shut.step(dt));
         this.eyes.forEach((eye, i) => {
             const sign = i ? 1 : -1, [oval, line] = eye.children;
-            eye.setAttribute("transform", `translate(${(24 + sign * 6.7 + x * 3).toFixed(2)} ${(23 + y * 2).toFixed(2)}) scale(${-sign} 1) translate(-6 -7)`);
+            eye.setAttribute("transform", `translate(${(24 + sign * 6.7 + turn).toFixed(2)} ${(23 + y * 2).toFixed(2)}) scale(${-sign} 1) translate(-6 -7)`);
             oval.style.display = shut < 0.35 ? "" : "none";
             line.style.display = shut < 0.35 ? "none" : "";
             if (shut < 0.35) {

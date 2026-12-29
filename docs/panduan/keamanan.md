@@ -13,6 +13,7 @@ Nochi menjalankan perintah sungguhan di komputermu tanpa bertanya dulu. Bab ini 
 | Jawaban yang dibacakan | Tidak ke mana-mana. Suaranya dibuat di komputermu. |
 | API key | Hanya layanan pemilik kunci itu. |
 | File di slot | Tidak ke mana-mana. |
+| Posisi kursor, di Hyprland | Tidak ke mana-mana. Hanya untuk menggerakkan mata Nochi, dan tidak disimpan. |
 
 Nochi sendiri tidak mengumpulkan data pemakaian. Claude Code, opencode, dan layanan AI yang kamu pilih punya kebijakan privasinya masing-masing.
 

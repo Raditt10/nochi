@@ -25,7 +25,7 @@
 
 **Nochi** adalah asisten suara yang tinggal di notch desktop Linux. Kamu klik, bicara, lalu AI pilihanmu langsung mengerjakannya di komputermu: membuka aplikasi, menjalankan proyek, merapikan file, sampai mencari di web. Begitu selesai, Nochi membacakan hasilnya.
 
-<img src="./.github/demo.webp" alt="Nochi diklik, mendengarkan perintah, menyalinnya, mengerjakan langkah demi langkah, lalu membacakan jawabannya" width="100%" />
+<img src="./.github/demo.webp" alt="Mata Nochi mengikuti kursor, lalu Nochi diklik, mendengarkan perintah, menyalinnya, mengerjakan langkah demi langkah, lalu membacakan jawabannya" width="100%" />
 
 ## Fitur
 
@@ -39,6 +39,7 @@
 | **Jalan di banyak desktop** | Hyprland, Sway, KDE Plasma, GNOME, Xfce, dan [lainnya](#desktop-yang-didukung), bersama bar atau shell apa pun. |
 | **Menyatu dengan caelestia** | Di caelestia shell, Nochi digambar sebagai bagian bingkai layar, latarnya ikut tema, dan punya saklar sendiri di quick toggles. |
 | **Wajah yang hidup** | Telinga, mata, dan mulutnya mengikuti apa yang sedang terjadi. |
+| **Mata yang menyala** | Saat menunggu, yang terlihat hanya dua mata yang menyala dalam warna pilihanmu. Di Hyprland, keduanya mengikuti kursor di seluruh layar. |
 | **Empat warna** | Ungu, biru, pink, atau kuning. Berganti dengan satu klik, dan tetap sama setelah komputer dinyalakan ulang. |
 
 <img src="./.github/wajah.webp" alt="Delapan ekspresi Nochi: siaga, mendengar, berpikir, bekerja, senang, bicara, waduh, dan tidur" width="100%" />
