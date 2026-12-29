@@ -32,6 +32,7 @@
 | Fitur | Penjelasan |
 | :--- | :--- |
 | **Bicara, langsung jalan** | Tidak ada tombol kirim atau langkah konfirmasi. Diam dua detik, Nochi mulai bekerja. |
+| **Panggil dengan tepukan** | Tepuk tangan dua kali, dan Nochi langsung mendengarkan. Mati sampai kamu menyalakannya, lalu Nochi belajar dulu dari tepukanmu. |
 | **AI bebas pilih** | Claude, ChatGPT, Gemini, OpenRouter, atau lebih dari 300 layanan lain, dengan login atau API key milikmu. |
 | **Izin bertingkat** | Empat tingkat, dari hanya membaca sampai akses penuh, diingat untuk tiap layanan. |
 | **Suara tetap di komputermu** | Ucapanmu disalin dan jawabannya dibacakan secara lokal. Rekaman mikrofon tidak pernah dikirim ke mana pun. |
@@ -103,6 +104,7 @@ Yang bisa dikerjakan AI terhadap jendela lain bergantung pada desktopnya. Membuk
 | Yang kamu lakukan | Yang terjadi |
 | :--- | :--- |
 | Klik notch, atau `Super+A` | Nochi mendengarkan. |
+| Tepuk tangan dua kali | Sama seperti mengklik notch. [Nyalakan dulu](./docs/panduan/pengaturan.md#tepuk-dua-kali) di pengaturan. |
 | Berhenti bicara dua detik, `Enter`, atau klik lagi | Ucapanmu disalin, lalu langsung dikerjakan. |
 | `Esc` atau ✕ saat mendengarkan | Batal, tidak ada yang dikirim. |
 | ■ saat Nochi bekerja | Tugasnya dihentikan. |
@@ -134,7 +136,7 @@ Klik ikon gerigi di sebelah mikrofon, lalu pilih **ungu** (bawaan), **biru**, **
 
 Klik ikon gerigi di sebelah mikrofon.
 
-<img src="./.github/pilih-ai.webp" alt="Kiri: halaman pengaturan berisi layanan, API key, model, izin, suara, dan warna. Kanan: daftar model Gemini beserta harganya." width="100%" />
+<img src="./.github/pilih-ai.webp" alt="Kiri: halaman pengaturan berisi layanan, API key, model, izin, suara, tepuk dua kali, dan warna. Kanan: daftar model Gemini beserta harganya." width="100%" />
 
 | Layanan | Mesin | Tanpa API key |
 | :--- | :--- | :--- |

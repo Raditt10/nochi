@@ -20,7 +20,7 @@ ShellRoot {
         margins.top: bar
         exclusiveZone: 0 // below the bars, without pushing windows away
         implicitWidth: 600
-        implicitHeight: 420
+        implicitHeight: 440
         color: "transparent"
         focusable: notch.keyboardFocus !== WlrKeyboardFocus.None
         mask: Region { item: body }

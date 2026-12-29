@@ -71,6 +71,9 @@ Misalnya, tambahkan `"docker system prune*"` supaya AI tidak bisa membersihkan D
 | Diam sebelum ucapan dianggap selesai | 2 detik | `2000 / interval` di `Notch.qml` |
 | Menunggu suara pertama | 8 detik | `8000 / interval` di `Notch.qml` |
 | Rekaman paling lama | 2 menit | `120000 / interval` di `Notch.qml` |
+| Tepukan paling pelan yang dikenali | Seperempat dari tepukan yang [kamu ajarkan](pengaturan.md#tepuk-dua-kali) | `/ 4` di `hear()`, `Notch.qml` |
+| Lama satu tepukan beserta gemanya | 0,18 detik | `< 180` di `Notch.qml` |
+| Jarak antara dua tepukan | 0,15 sampai 0,8 detik | `> 150` dan `< 800` di `Notch.qml` |
 | Jawaban dilipat | 15 detik | `interval: 15000` di `Notch.qml` |
 | Tertidur | 5 menit | `interval: 300000` di `Notch.qml` |
 | Langkah paling banyak, di luar Claude | 100 | `steps > 100` di `Agent.qml` |

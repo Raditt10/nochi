@@ -2,9 +2,9 @@
 
 Klik ikon gerigi di sebelah mikrofon untuk membuka halaman pengaturan.
 
-<img src="gambar/pengaturan.webp" alt="Halaman pengaturan: pilihan layanan, API key, model, izin, suara, dan warna" width="620">
+<img src="gambar/pengaturan.webp" alt="Halaman pengaturan: pilihan layanan, API key, model, izin, suara, tepuk dua kali, dan warna" width="620">
 
-Perubahan baru berlaku setelah kamu klik ✓. Nochi lalu menyapa lewat model yang kamu pilih, jadi kunci, model, atau koneksi yang salah langsung ketahuan. Klik ✕ untuk keluar tanpa menyimpan. Hanya [warna](#warna) yang langsung berlaku begitu diklik.
+Perubahan baru berlaku setelah kamu klik ✓. Nochi lalu menyapa lewat model yang kamu pilih, jadi kunci, model, atau koneksi yang salah langsung ketahuan. Klik ✕ untuk keluar tanpa menyimpan. Hanya [tepuk dua kali](#tepuk-dua-kali) dan [warna](#warna) yang langsung berlaku tanpa ✓.
 
 ## Layanan AI
 
@@ -96,6 +96,23 @@ Ada lima suara perempuan dan lima suara laki-laki. Setiap kali dipilih, Nochi la
 
 Volumenya mengikuti volume komputer. Tinggi dan kecepatannya bisa diubah di [Kustomisasi](kustomisasi.md#suara).
 
+## Tepuk dua kali
+
+Kalau menyala, kamu bisa [memanggil Nochi dengan dua tepukan](penggunaan.md#memanggil-dengan-tepukan). Mikrofon dan ruangan tiap orang berbeda, jadi Nochi belajar dulu dari tepukanmu:
+
+1. Klik barisnya. Tulisannya menjadi **Tepuk sekarang**.
+2. Tepuk dua kali dari tempat dudukmu, sama keras, dengan jarak seperti mengetuk pintu.
+3. Setelah tulisannya menjadi **Nyala, mikrofon terbuka**, tutup pengaturannya. Sekarang dua tepukan memanggil Nochi.
+
+| Tulisan | Artinya |
+| :--- | :--- |
+| **Belum pas, tepuk lagi** | Nochi mendengar sesuatu, tapi bukan dua tepukan yang mirip. Langsung tepuk lagi, tanpa mengklik apa pun. |
+| Tetap **Tepuk sekarang** | Mikrofon tidak menangkap apa-apa. [Uji mikrofonnya](masalah.md#menguji-mikrofon). |
+
+Klik barisnya lagi untuk mematikan. Setelah ganti mikrofon atau pindah ruangan, matikan lalu nyalakan lagi, supaya Nochi belajar ulang. Semuanya tersimpan saat itu juga, tanpa ✓.
+
+Bawaannya mati, karena mikrofon harus tetap terbuka selama Nochi menunggu. Yang diukur hanya kerasnya suara. Baca [Keamanan dan privasi](keamanan.md#tepuk-dua-kali) sebelum menyalakannya.
+
 ## Warna
 
 <img src="gambar/warna.webp" alt="Nochi sedang mendengarkan dalam empat warna: ungu, biru, pink, dan kuning" width="620">
@@ -116,6 +133,7 @@ Semua pilihan di atas, kecuali API key, disimpan di `~/.config/nochi/settings.js
   "models": { "google": "gemini-flash-latest" },
   "modes": { "google": "auto" },
   "voice": "F2",
+  "clap": 0,
   "accent": "purple",
   "projects": "~/Projects"
 }
@@ -127,6 +145,7 @@ Semua pilihan di atas, kecuali API key, disimpan di `~/.config/nochi/settings.js
 | `models` | Model untuk tiap layanan. Kosong untuk Claude berarti bawaan Claude Code. |
 | `modes` | Izin untuk tiap layanan: `bypassPermissions` (akses penuh), `auto`, `acceptEdits` (edit file), atau `plan` (rencana saja). |
 | `voice` | `F1` sampai `F5`, `M1` sampai `M5`, atau `""` untuk tanpa suara. |
+| `clap` | Kerasnya tepukan yang kamu ajarkan. `0` kalau dua tepukan tidak memanggil Nochi. |
 | `accent` | Warnanya: `purple` (ungu), `blue` (biru), `pink`, atau `yellow` (kuning). |
 | `projects` | Folder tempat proyek-proyekmu. Diisi oleh `./install.sh --projects FOLDER`, atau tulis sendiri di sini. |
 

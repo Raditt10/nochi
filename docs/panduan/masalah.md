@@ -40,6 +40,9 @@ Cari pesannya di tabel, atau ikuti [langkah memeriksa](#memeriksa-sendiri) di ba
 | "Transkripsi gagal (kode …)" | `stt/whisper-cli` tidak bisa jalan. Hapus berkas itu, lalu jalankan `./install.sh`. |
 | Nama proyek sering salah dengar | Isi [folder proyekmu](pengaturan.md#berkas-pengaturan), supaya namanya jadi petunjuk ejaan. |
 | Berhenti merekam terlalu cepat | Perpanjang [waktu diamnya](kustomisasi.md#waktu-dan-batas). |
+| Tepukanmu tidak dikenali | Matikan **Tepuk dua kali**, nyalakan lagi, lalu [ajarkan tepukanmu](pengaturan.md#tepuk-dua-kali) dari tempat dudukmu. Di ruangan yang bergema, tepuk lebih dekat ke mikrofon. |
+| Tulisannya tetap "Tepuk sekarang" | Mikrofon dibisukan, atau masukan bawaannya salah. Lihat [menguji mikrofon](#menguji-mikrofon). |
+| Nochi mendengarkan padahal tidak dipanggil | Ada dua bunyi pendek yang sekeras tepukan. [Ajarkan](pengaturan.md#tepuk-dua-kali) tepukan yang lebih keras, atau matikan **Tepuk dua kali**. |
 | Menyalin terasa lama | Bangun ulang [dengan Vulkan](instalasi.md#transkripsi-lebih-cepat-dengan-vulkan). |
 
 ## AI

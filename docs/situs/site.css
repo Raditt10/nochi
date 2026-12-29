@@ -125,7 +125,7 @@ stop.glow { stop-color: color-mix(in srgb, var(--a) 60%, var(--b)); }
 .stage { position: relative; height: 100vh; }
 .js .desktop { height: 595vh; }
 .js .stage { position: sticky; top: 0; }
-html:not(.js) :is(#notch, .try, .hint, .hear) { display: none; } /* they need it */
+html:not(.js) :is(#notch, .try, .hint, .hear, .strip) { display: none; } /* they need it */
 /* dusk falls while the story is told, so that its words stand out */
 .stage::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, var(--ground) 92%); opacity: 0; transition: opacity .8s; }
 .js body:not([data-chapter="-1"]) .stage::after { opacity: .82; }
@@ -190,6 +190,13 @@ section:not(.desktop), footer { padding: 17vh var(--edge); }
 .shelf .icon b { font-size: 9px; }
 .fly { position: fixed; z-index: 12; }
 
+/* What is heard starts in the middle, where two hands meet, and is forgotten towards the edges */
+.claps { padding-inline: 0 !important; text-align: center; }
+.strip { position: relative; display: block; width: 100%; height: min(48vh, 420px); margin-top: 20px; touch-action: manipulation; }
+.strip svg { width: 100%; height: 100%; fill: none; stroke: url(#ab); stroke-width: 4.5; stroke-linecap: round; mask-image: linear-gradient(90deg, transparent, #000 50%, transparent); }
+.strip span { position: absolute; inset: auto 24px 8px; color: var(--ink); }
+.claps div { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 60px; margin: 64px var(--edge) 0; text-align: left; color: var(--soft); }
+
 .brains h2 { margin-bottom: 36px; }
 .brains li { display: grid; grid-template-columns: 74px 1fr minmax(0, 340px); align-items: center; padding: 20px 0; border-top: 1px solid var(--line); }
 .brains li:last-child { border-bottom: 1px solid var(--line); }
@@ -216,7 +223,7 @@ section:not(.desktop), footer { padding: 17vh var(--edge); }
 .panels button:hover { flex: 1.25; }
 .panels button[aria-pressed="true"] { flex: 2.1; }
 .panels b { position: absolute; left: 24px; bottom: 20px; font-weight: 500; font-size: 24px; }
-.panels button:focus-visible { outline-offset: -6px; }
+:is(.strip, .panels button):focus-visible { outline-offset: -6px; }
 .panels .sun { left: 72%; }
 .panels .land { left: 50%; width: 760px; translate: -50%; min-width: 100%; }
 
@@ -292,6 +299,8 @@ footer nav a { color: var(--ink); text-decoration: none; }
   .icon { width: 84px; height: 84px; }
   .icon b { font-size: 17px; }
   .icon.sky { width: 128px; height: 84px; }
+  .strip { height: 36vh; }
+  .claps div { grid-template-columns: 1fr; }
   .brains li { grid-template-columns: 48px 1fr; row-gap: 4px; }
   .brains svg { width: 28px; height: 28px; }
   .brains span { grid-column: 2; }

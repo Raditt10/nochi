@@ -478,6 +478,38 @@ $$(".file").forEach(file => {
     file.addEventListener("click", () => moved || eat(file));
 });
 
+/* ── Two claps: a click is one, and Nochi waits for exactly two ─────────── */
+
+const strip = $(".strip"), trace = $("path", strip), caption = $("span", strip), sounds = Array(160).fill(0);
+let claps = 0, clap = [], nextSound = 0, hush;
+
+strip.addEventListener("click", () => {
+    claps++;
+    clap = [1, 0.55, 0.25, 0.1];
+    clearTimeout(hush);
+    hush = setTimeout(async () => {
+        const two = claps === 2;
+        $("#kabar").textContent = caption.textContent = two ? "Dua tepukan. Nochi mendengarkan." : claps === 1 ? "Cuma satu. Nochi diam saja." : "Kebanyakan. Nochi menunggu tepat dua.";
+        claps = 0;
+        if (!two) return;
+        quiet();
+        busy = true;
+        if (await play([() => show("listen"), 3200])) {
+            busy = false;
+            rest();
+        }
+    }, claps === 1 ? 800 : 400);
+});
+
+ticks.add((dt, time) => {
+    if (place !== "tepuk" || time < nextSound || calm.matches && !clap.length) return;
+    nextSound = time + 0.045;
+    sounds.pop();
+    sounds.unshift(clap.shift() ?? 0.02 + Math.random() * 0.05);
+    const middle = strip.clientWidth / 2, high = strip.clientHeight;
+    trace.setAttribute("d", sounds.slice(0, middle / 11).flatMap((level, i) => [i, -i].map(side => `M${middle + side * 11} ${high * (0.45 - 0.4 * level)}v${high * 0.8 * level}`)).join(""));
+});
+
 /* ── Colours, commands to copy, and the big one at the end ──────────────── */
 
 async function tell(text) { // Nochi says it in the notch

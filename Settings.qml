@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 
 // The settings page: which AI Nochi thinks with, the API key for it, what it may do, and Nochi's voice and colour.
-// A choice counts once it is saved, only the colour counts at once. A key gets a file of its own that only the user can read, and is never shown again.
+// A choice counts once it is saved, only the claps and the colour count at once. A key gets a file of its own that only the user can read, and is never shown again.
 Item {
     id: root
 
@@ -17,6 +17,7 @@ Item {
     readonly property string label: nameOf(provider)
     readonly property string keyFile: usedKey.exists ? usedKey.path : ""
     readonly property alias voice: saved.voice // "" is silent
+    readonly property alias clap: saved.clap // how loud the user's own claps are, 0 when two of them do not call Nochi
     readonly property var accent: accents.find(known => known.id === saved.accent) ?? accents[0]
     readonly property string projects: saved.projects.replace(/^~(?=\/|$)/, home) // only set in the file
 
@@ -27,9 +28,10 @@ Item {
     property string speaker
     property alias key: keyInput.text
     property bool forget // the stored key
-    property bool painted // a colour was clicked since the page opened
+    property bool applied // something that counts at once was changed since the page opened
     property string note // what is still missing
     property string picking // the list that is open: service, model, mode or voice
+    property string lesson // what to do to teach Nochi how loud a clap is here, the microphone listens for it
 
     property var lists: ({}) // the models of each service
     property var ready: [] // services with a key or a login
@@ -111,7 +113,7 @@ Item {
         models = Object.assign({}, saved.models);
         modes = Object.assign({}, saved.modes);
         speaker = saved.voice;
-        forget = painted = false;
+        forget = applied = false;
         draftKey.reload();
         keyInput.forceActiveFocus();
         if (!lister.running) {
@@ -122,7 +124,7 @@ Item {
 
     function close(): void {
         keyInput.clear();
-        note = picking = "";
+        note = picking = lesson = "";
     }
 
     function back(): bool {
@@ -172,10 +174,16 @@ Item {
         }
     }
 
-    function paint(accent: string): void {
-        saved.accent = accent;
+    function apply(what: string, value: var): void { // counts at once
+        saved[what] = value;
         store.writeAdapter();
-        painted = true;
+        applied = true;
+    }
+
+    function learn(loudness: real): void {
+        lesson = loudness ? "" : "Belum pas, tepuk lagi";
+        if (loudness)
+            apply("clap", loudness);
     }
 
     function save(): void {
@@ -187,8 +195,8 @@ Item {
             keyInput.forceActiveFocus();
         else if (key.trim() || forget)
             keeper.running = true;
-        else if (painted && JSON.stringify([picked, models, modes, speaker]) === JSON.stringify([saved.provider, saved.models, saved.modes, saved.voice]))
-            done(false); // only the colour is new, that is no reason to call the AI
+        else if (applied && JSON.stringify([picked, models, modes, speaker]) === JSON.stringify([saved.provider, saved.models, saved.modes, saved.voice]))
+            done(false); // nothing else is new, that is no reason to call the AI
         else
             commit();
     }
@@ -226,6 +234,7 @@ Item {
             property var models: ({})
             property var modes: ({}) // of each service, like the models
             property string voice: "F2"
+            property real clap // off, because the microphone stays open for it
             property string accent: "purple"
             property string projects // the folder the user keeps them in
         }
@@ -374,6 +383,7 @@ Item {
 
         required property string name
         required property string value
+        property string mark: "chevron_right"
         signal clicked
 
         color: Qt.alpha(root.colours.m3onSurface, area.containsMouse ? 0.12 : 0.06)
@@ -398,7 +408,8 @@ Item {
 
         Icon {
             x: parent.width - 30
-            text: "chevron_right"
+            color: choice.mark === "toggle_on" ? root.colours.m3primary : root.colours.m3onSurfaceVariant
+            text: choice.mark
         }
 
         MouseArea {
@@ -569,6 +580,18 @@ Item {
             onClicked: root.picking = "voice"
         }
 
+        Choice {
+            icon: "sign_language"
+            name: "Tepuk dua kali"
+            value: root.lesson || (root.clap ? "Nyala, mikrofon terbuka" : "Mati")
+            mark: root.lesson || root.clap ? "toggle_on" : "toggle_off"
+            onClicked: {
+                root.lesson = root.lesson || root.clap ? "" : "Tepuk sekarang";
+                if (root.clap)
+                    root.apply("clap", 0);
+            }
+        }
+
         Field {
             icon: "palette"
 
@@ -608,7 +631,7 @@ Item {
                         Accessible.role: Accessible.RadioButton
                         Accessible.name: `Warna ${modelData.name}`
                         Accessible.checked: current
-                        Accessible.onPressAction: root.paint(modelData.id)
+                        Accessible.onPressAction: root.apply("accent", modelData.id)
 
                         Rectangle {
                             anchors.centerIn: parent
@@ -628,7 +651,7 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.paint(swatch.modelData.id)
+                            onClicked: root.apply("accent", swatch.modelData.id)
                         }
                     }
                 }

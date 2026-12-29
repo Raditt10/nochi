@@ -6,7 +6,7 @@ import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Wayland
 
-// Nochi: click the notch (or Super+A), talk, and an AI does the task (Agent.qml), the one chosen on the settings page (Settings.qml).
+// Nochi: click the notch (or Super+A, or clap twice), talk, and an AI does the task (Agent.qml), the one chosen on the settings page (Settings.qml).
 // idle -> listen (pw-record) -> transcribe (whisper) -> work -> done, which it says aloud (Voice.qml)
 // Files dropped on it are eaten into five slots, and can be dragged out again.
 // caelestia loads this file into its frame (modules/nochi/Wrapper.qml there) and draws the black shape behind it. Elsewhere shell.qml does.
@@ -34,6 +34,7 @@ Item {
     property bool folded // the answer is put away, hover to see it again
     property bool drowsy
     property int seconds
+    property bool byClap // that is how it was called
 
     property point dropped // where files were let go
 
@@ -43,6 +44,8 @@ Item {
     property int quiet
     readonly property var players: Mpris.players.values // bound here, because the list only loads once it is used
     property var paused: []
+    readonly property bool attentive: settings.lesson !== "" || settings.clap > 0 && visible && ["idle", "done"].includes(phase) // waits for two claps
+    property var sounds: [] // how loud it was since when, for the last 2.5 s
     readonly property bool hushed: phase === "listen" || voice.speaking // music would end up in the transcript, or drown the answer
 
     // The microphone and a running task must not outlive the notch, there would be no button left to stop them.
@@ -58,16 +61,40 @@ Item {
     readonly property int keyboardFocus: phase === "listen" || phase === "settings" && hover.hovered ? WlrKeyboardFocus.Exclusive // an API key must not land in another window
         : phase === "settings" || phase === "done" && hover.hovered ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None // the bar is in this window too
 
-    function talk(): void {
+    function talk(byClap: bool): void {
         if (phase === "listen") {
             recorder.signal(2);
         } else if (["idle", "done"].includes(phase) && !recorder.running) {
             levels = Array(28).fill(0);
             noise = 1;
             voiced = quiet = seconds = 0;
+            root.byClap = byClap;
             phase = "listen";
             recorder.running = true;
         }
+    }
+
+    function hear(level: real, now: real): void {
+        sounds.push({ level: level, at: now });
+        while (sounds[0].at < now - 2500)
+            sounds.shift();
+        if (level > Math.max(settings.clap, ...sounds.map(sound => sound.level)) / 4) // a key press is quieter than that
+            hush.restart();
+    }
+
+    // Two bangs that are over soon, one at least half as loud as the other, and nothing else that begins even a quarter as loud.
+    // The echo of a clap only gets quieter, a word lasts longer. Tells how loud they were.
+    function clapped(now: real): real {
+        const loudest = Math.max(...sounds.map(sound => sound.level));
+        const bangs = [];
+        sounds.forEach(({ level, at }, i) => {
+            const before = Math.min(sounds[i - 1]?.level, sounds[i - 2]?.level);
+            if (level > loudest / 4 && (!bangs.length || level > before * 2 && at - bangs[bangs.length - 1].start > 150))
+                bangs.push({ start: at });
+            if (level > loudest / 2)
+                bangs[bangs.length - 1].end = sounds[i + 1]?.at ?? now;
+        });
+        return bangs.length === 2 && bangs[1].start - bangs[0].start < 800 && bangs.every(({ start, end }) => end - start < 180) ? loudest : 0;
     }
 
     function send(text: string): void {
@@ -229,8 +256,40 @@ Item {
     PwNodePeakMonitor {
         id: mic
 
+        // The volume of the microphone, which calls change on their own. Quickshell leaves it in the peaks of a sound card only.
+        readonly property real gain: node?.properties["card.profile.device"] === undefined ? 1 : node.audio.volume
+
         node: Pipewire.defaultAudioSource
-        enabled: root.phase === "listen"
+        enabled: root.phase === "listen" || root.attentive
+        onPeakChanged: {
+            if (root.attentive)
+                root.hear((peak / gain) ** 3, Date.now()); // both are cube roots of the amplitude
+        }
+    }
+
+    Timer {
+        id: hush // after something loud
+
+        interval: settings.lesson ? 900 : 400 // no complaint between two slow claps
+        onTriggered: {
+            const loudness = root.clapped(Date.now());
+            if (settings.lesson)
+                settings.learn(loudness);
+            else
+                unlocked.running = root.attentive && loudness > 0;
+        }
+    }
+
+    // Anybody can clap in front of a locked screen. Hyprland and logind (GNOME, KDE) tell, other lock programs are known by name.
+    Process {
+        id: unlocked
+
+        command: ["sh", "-c", `[ "$(hyprctl locked 2> /dev/null)" != true ] && [ "$(loginctl show-session "\${XDG_SESSION_ID:-auto}" -p LockedHint --value 2> /dev/null)" != yes ] \
+            && ! pgrep -x '(sway|hypr|gtk|way|i3|s)lock|xsecurelock' > /dev/null`]
+        onExited: code => {
+            if (!code && root.attentive)
+                root.talk(true);
+        }
     }
 
     // Wave bars, and stopping by itself once the user goes quiet
@@ -243,7 +302,7 @@ Item {
         onRunningChanged: ticks = 0
         onTriggered: {
             ticks++;
-            const peak = Math.max(0, ...mic.peaks); // cube root of the amplitude
+            const peak = Math.max(0, ...mic.peaks);
             const level = peak ** 3;
             root.noise = Math.min(level, root.noise * 1.02 + 0.0002);
             const voice = level > Math.max(0.01, root.noise * 3);
@@ -252,7 +311,8 @@ Item {
             root.levels = root.levels.slice(1).concat(Math.max(0, Math.min(1, (peak - 0.25) * 1.7)));
             if (root.voiced <= 4 && ticks > 8000 / interval) {
                 root.cancel();
-                root.finish("Aku nggak dengar apa-apa. Cek mikrofonnya, lalu coba lagi.", true);
+                if (!root.byClap) // else the microphone is fine, and nobody meant Nochi
+                    root.finish("Aku nggak dengar apa-apa. Cek mikrofonnya, lalu coba lagi.", true);
             } else if (root.voiced > 4 && root.quiet > 2000 / interval || ticks > 120000 / interval) {
                 root.talk();
             }

@@ -2,7 +2,7 @@
 
 ## Bicara ke Nochi
 
-1. **Mulai.** Klik notch, atau tekan `Super+A`.
+1. **Mulai.** Klik notch, tekan `Super+A`, atau [tepuk tangan dua kali](#memanggil-dengan-tepukan).
 2. **Bicara.** Batang suara bergerak mengikuti suaramu. Musik dijeda dulu supaya tidak ikut terekam.
 3. **Selesai.** Diam dua detik, tekan `Enter`, `Super+A` lagi, atau klik notch.
 4. **Tunggu.** Nochi menampilkan kalimat yang ia dengar, lalu setiap langkah yang sedang dikerjakan.
@@ -17,6 +17,18 @@ Tidak ada langkah konfirmasi. Begitu kamu berhenti bicara, tugasnya langsung jal
 - Rekaman paling lama dua menit.
 - Kalau dalam delapan detik tidak terdengar suara, Nochi berhenti sendiri dan tidak mengirim apa pun.
 - Angka di kanan adalah lama bekerja. Kalau kamu memakai API key, biayanya ikut muncul, misalnya `0:12 · $0.03`.
+
+## Memanggil dengan tepukan
+
+Tepuk tangan dua kali, dan Nochi langsung mendengarkan tanpa kamu menyentuh apa pun. Fitur ini mati sampai kamu menyalakannya di pengaturan dan [mengajarkan tepukanmu](pengaturan.md#tepuk-dua-kali) sekali.
+
+1. Tepuk dua kali, sama keras, dengan jarak seperti mengetuk pintu.
+2. Tunggu setengah detik sampai notch terbuka.
+3. Bicara seperti biasa.
+
+Satu tepukan tidak berpengaruh, begitu juga tepuk tangan yang ramai. Semakin dekat kamu ke mikrofon, semakin andal. Kalau dalam delapan detik tidak ada yang bicara, Nochi kembali diam tanpa pesan apa pun.
+
+Tepukan diabaikan selama Nochi bekerja, dan selama [layar terkunci](keamanan.md#tepuk-dua-kali). Di caelestia, tepukan juga diabaikan selama ada jendela layar penuh atau dashboard sedang terbuka.
 
 ## Contoh perintah
 

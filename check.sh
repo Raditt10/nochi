@@ -3,7 +3,7 @@
 # Runs a copy of the notch without a window, with a fake Claude and microphone: an answer, a follow-up sent at once,
 # a rejected login, silence (must not reach Claude), and a task whose command must stop when the shell restarts or crashes.
 # An answer is read aloud by a fake voice, numbers in words, and an error is not.
-# At rest the eyes follow the pointer, which a fake Hyprland knows.
+# At rest the eyes follow the pointer, which a fake Hyprland knows. Two claps start listening, but not in front of a locked screen.
 # Then feeds the shelf: five slots, only files and pictures, and the user's own files stay as they are.
 # At last it saves a Gemini key on the settings page and does the same with a fake opencode of both versions, which never stops by itself.
 # In between it changes its colour, which has to last and must not call the AI. The website is only looked through.
@@ -12,7 +12,7 @@ trap 'kill $pid 2>/dev/null; rm -rf "$T"' EXIT
 mkdir -p "$T/.local/bin"; cp "$here"/*.qml "$here/prompt.md" "$T"; mkdir "$T/tts"
 [ -x "$here/stt/whisper-cli" ] && ln -s "$here/stt" "$T" || { mkdir "$T/stt"; ln -s /bin/true "$T/stt/whisper-cli"; } # hears nothing either, for a copy without the models
 sed -i "s#Quickshell.env(\"HOME\")#\"$T\"#; s#string wav: .*#string wav: \"$T/nochi.wav\"#; s/name: \"nochi\"/name: \"nochi-check\"/
-    s/Mpris.players.values/[]/; s#path: Quickshell.env(\"HYPRLAND.*#path: \"$T/pointer\"#" "$T/Notch.qml"
+    s/Mpris.players.values/[]/; s/interval: 400/interval: 100/; s/> 8000/> 1500/; s#path: Quickshell.env(\"HYPRLAND.*#path: \"$T/pointer\"#" "$T/Notch.qml"
 sed -i "s/interval: 60000/interval: 500/" "$T/Agent.qml"
 cat > "$T/shell.qml" <<E2 # loads it the way caelestia does, plus a shelf and a settings page to use without a mouse
 import QtQuick
@@ -25,11 +25,27 @@ ShellRoot {
     IpcHandler {
         target: "notch"
         function colour(): string { return notch.item.tones.m3primaryFixedDim; }
-        function paint(accent: string): void {
-            const page = Array.from(notch.item.children).find(child => child.paint);
+        function apply(what: string, value: string): void {
+            const page = Array.from(notch.item.children).find(child => child.apply);
             notch.item.phase = "settings";
-            page.paint(accent);
+            page.apply(what, JSON.parse(value));
             page.save();
+        }
+        function clap(): void { // clicks that line of the settings
+            const page = Array.from(notch.item.children).find(child => child.apply);
+            notch.item.phase = "settings";
+            Array.from(page.children[0].children).find(line => line.name === "Tepuk dua kali").clicked();
+        }
+        function lesson(): string { return Array.from(notch.item.children).find(child => child.apply).lesson + ", microphone " + (notch.item.attentive ? "open" : "closed"); }
+        function hear(sounds: string): bool { // each one as ms:percent, for how long and how loud. The last one ends now
+            const steps = sounds.split(" ").map(sound => sound.split(":").map(Number));
+            let now = Date.now() - steps.reduce((sum, [time]) => sum + time, 0);
+            notch.item.sounds = [];
+            steps.forEach(([time, level]) => {
+                notch.item.hear(level / 100, now);
+                now += time;
+            });
+            return notch.item.clapped(now) > 0;
         }
         function look(pointer: string): string {
             root.pointer = pointer;
@@ -80,7 +96,7 @@ ShellRoot {
         function open(): void { settings.open(); }
         function pick(service: string): void { settings.pick(service); }
         function choose(list: string, option: string): void { settings.picking = list; settings.choose(option); }
-        function paint(accent: string): void { settings.paint(accent); }
+        function paint(accent: string): void { settings.apply("accent", accent); }
         function forget(): void { settings.forget = true; }
         function price(id: string, dollars: real): string { return settings.price({ id: id, name: "", input: dollars, output: dollars * 5 }); }
         function save(key: string): string { settings.key = key; settings.save(); return settings.note + settings.picking; }
@@ -153,6 +169,11 @@ cat > "$T/.local/bin/pw-record" <<E2
 #!/bin/bash
 cp "$T/silence.wav" "\${@: -1}"; exec sleep 60
 E2
+tee "$T/.local/bin/hyprctl" "$T/.local/bin/loginctl" > /dev/null <<E2
+#!/bin/bash
+cat "$T/locked" 2>/dev/null
+E2
+printf '#!/bin/bash\nsleep 9' > "$T/.local/bin/swaylock"
 cat > "$T/tts/suara" <<E2
 #!/bin/bash
 echo \$\$ > "$T/voice.pid"; cat > "$T/said"; exec sleep 60
@@ -207,8 +228,25 @@ looks() {
     done
     notch look "$2"; fail "$1"
 }
+hears() { for sounds in "${@:3}"; do [[ $(notch hear "$sounds") == "$2" ]] || fail "$1: $sounds"; done; echo "ok: $1"; }
+ignores() { notch hear "$claps" > /dev/null; sleep .6; [[ $(call state) == *'"phase":"idle"'* ]] && echo "ok: claps do nothing $1" || fail "claps $1"; }
 start; expect "loads" '"phase":"idle"'; wears "purple is the default" "#bfc1ff"
 looks "at rest it looks at the pointer" "-9999, 9999" "-1.0 1.0"; looks "wherever that goes" "9999, -9999" "1.0 -1.0" # far away, for a screen of any size
+claps="20:80 300:1 20:60 9:1"
+hears "two claps, also with an echo, over some noise, or in a quiet microphone" true "$claps" "20:99 20:55 60:45 60:35 60:28 90:12 20:80 40:41 60:30 9:20" "20:80 100:30 100:28 100:30 20:80 9:30" "172:80 200:1 172:60 9:1" "20:.08 300:.001 20:.06 9:.001"
+hears "not one or three, words, or two bangs that do not belong together" false "20:80 9:1" "20:80 300:1 20:80 300:1 20:80 9:1" "180:80 200:1 180:80 9:1" "20:80 900:1 20:80 9:1" "20:80 300:1 20:35 9:1"
+ignores "unless that is switched on"
+learns() { [ "$2" ] && notch hear "$2" > /dev/null; for _ in {1..20}; do [[ $(notch lesson) == "$3" ]] && echo "ok: $1" && return; sleep .1; done; notch lesson; fail "$1"; }
+notch clap; learns "it wants to hear the user's own claps first" "" "Tepuk sekarang, microphone open"
+notch apply accent '"purple"'; learns "but not once the settings are closed" "" ", microphone closed"; notch clap
+learns "says when those were not two" "20:80 9:1" "Belum pas, tepuk lagi, microphone open"; learns "and learns how loud they are" "$claps" ", microphone closed"
+[[ $(jq .clap "$T/.config/nochi/settings.json") == 0.8 ]] && echo "ok: which survives a restart" || { cat "$T/.config/nochi/settings.json"; fail "loudness of the claps"; }
+notch apply accent '"purple"'; learns "from then on it waits for them" "" ", microphone open"; claps="20:18 300:1 20:15 9:1" ignores "when they are far quieter than that, like keys"
+claps="20:80 9:1" ignores "when it is only one"
+for sign in true yes; do echo $sign > "$T/locked"; ignores "while the screen is locked ($sign)"; done; rm "$T/locked"
+"$T/.local/bin/swaylock" & ignores "in front of another lock program"; kill $!; wait $! 2> /dev/null
+notch hear "$claps" > /dev/null; expect "two claps start listening" '"phase":"listen"'; expect "and nothing said is nothing to report" '"phase":"idle","status":"","answer":""'
+call talk; expect "but after a click it is" 'Cek mikrofonnya'
 call ask one; expect "answer" '"answer":"one --append'
 call ask two; expect "follow-up sent at once" '"answer":"two --resume s1"'
 call ask "Port 5173 dan 21, Rp1.500, 9,7%, jam 14.30, v24.1.0, app.js di /a/b.md, **oke** ✅ 07"
@@ -228,7 +266,7 @@ stops "restarts" "$QS" -p "$T" kill
 mkdir -p "$T/.config/nochi"; echo '{"modes":{"claude":"acceptEdits"},"projects":"~/kode","accent":"ungu"}' > "$T/.config/nochi/settings.json"
 start; expect "loads again" '"phase":"idle"'; holds "the slots survive a restart" "|cat.png|100% b|100% c|100% d"
 wears "a colour it does not know turns into purple" "#bfc1ff"
-notch paint yellow; wears "another colour counts at once" "#fbd452"; sleep .3; expect "a new colour alone does not call the AI" '"phase":"idle"'
+notch apply accent '"yellow"'; wears "another colour counts at once" "#fbd452"; sleep .3; expect "a new colour alone does not call the AI" '"phase":"idle"'
 call ask five; expect "answers in another mode" '"answer":"five'
 [[ $(cat "$T/.local/bin/claude.args") == *'--permission-mode acceptEdits --disallowedTools Bash(rm *) '* ]] && echo "ok: editing files does not allow to delete them for good" || fail "mode of Claude"
 [[ $(cat "$T/.local/bin/claude.args") == *" --add-dir $T/kode "* ]] && echo "ok: Claude may work in the projects folder" || fail "projects folder"

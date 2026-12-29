@@ -37,6 +37,19 @@ Hanya kotak Claude Code dan opencode yang berhubungan dengan internet. Sisanya b
 - Whisper selalu mendengarkan 30 detik penuh. Nochi memendekkannya sesuai panjang rekaman, jadi perintah pendek selesai kira-kira dua kali lebih cepat.
 - Nama folder di `projects` diberikan sebagai petunjuk ejaan.
 
+### Mengenali tepukan
+
+Kalau [Tepuk dua kali](pengaturan.md#tepuk-dua-kali) menyala, `hear()` di `Notch.qml` mencatat kerasnya suara dari mikrofon selama Nochi menunggu, 25 sampai 50 kali per detik. Volume mikrofon tidak ikut dihitung, karena aplikasi rapat sering mengubahnya sendiri. Setelah ada bunyi yang keras, Nochi menunggu 0,4 detik tanpa bunyi keras lain, lalu `clapped()` memeriksa 2,5 detik terakhir. Itu dianggap panggilan kalau:
+
+- ada tepat dua bunyi, berjarak 0,15 sampai 0,8 detik,
+- yang lebih pelan paling tidak separuh kerasnya yang lain,
+- selain keduanya, tidak ada bunyi baru yang mencapai seperempat kerasnya. Gema tidak dianggap bunyi baru, karena gema hanya mereda,
+- masing-masing turun ke separuh kerasnya dalam 0,18 detik. Tepukan habis dalam sekejap, sedangkan kata yang diucapkan lebih panjang.
+
+Seberapa keras itu "keras" diukur dari tepukanmu sendiri. Saat fiturnya dinyalakan, Nochi mendengarkan dua tepukan dengan aturan yang sama, lalu menyimpan kerasnya. Sesudah itu, bunyi yang lebih pelan dari seperempatnya diabaikan. Jadi mikrofon yang pelan pun bisa dipakai tanpa menyetel angka.
+
+Karena itu obrolan, musik, dan ketikan tidak memanggil Nochi. Yang masih bisa mengecohnya adalah dua bunyi pendek yang sekeras tepukan, misalnya ketukan di meja dekat mikrofon.
+
 ## Mengerjakan
 
 `Agent.qml` menjalankan salah satu dari dua program, lalu membaca kejadian yang dikirimnya baris demi baris dalam bentuk JSON.
@@ -127,4 +140,5 @@ Kode Nochi sendiri tidak masuk ke caelestia. `Wrapper.qml` memuatnya lewat alama
 - API key hanya bisa dibaca pemiliknya,
 - slot tidak pernah mengubah file asli,
 - matanya mengikuti kursor,
+- dua tepukan memanggil Nochi setelah diajarkan, sedangkan ucapan, bunyi yang jauh lebih pelan, dan tepukan di depan layar yang terkunci tidak,
 - warna yang dipilih bertahan setelah Nochi dimuat ulang atau crash.

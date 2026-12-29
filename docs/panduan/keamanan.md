@@ -7,6 +7,7 @@ Nochi menjalankan perintah sungguhan di komputermu tanpa bertanya dulu. Bab ini 
 | Data | Tujuan |
 | :--- | :--- |
 | Rekaman suaramu | Tidak ke mana-mana. Disalin menjadi teks di komputermu, lalu rekamannya dihapus. |
+| Suara di sekitarmu selama Nochi menunggu, kalau [Tepuk dua kali](#tepuk-dua-kali) menyala | Tidak ke mana-mana. Hanya kerasnya yang diukur, dan tidak direkam. |
 | Teks perintahmu | Layanan AI yang kamu pilih. |
 | Isi file, keluaran perintah, dan tangkapan layar yang dibaca AI saat bekerja | Layanan AI yang kamu pilih. |
 | Kata kunci pencarian web | Claude mencari lewat Anthropic. Layanan lain lewat [Exa](https://exa.ai). |
@@ -44,6 +45,15 @@ Aturan izin yang sudah kamu tulis di `~/.claude/settings.json` juga berlaku untu
 5. **Tidak menebak yang berbahaya.** Kalau ucapanmu kurang jelas dan akibatnya tidak bisa dibatalkan, AI diminta bertanya dulu.
 
 Nomor 1, 2, dan 5 adalah instruksi untuk AI di `prompt.md`, jadi kekuatannya bergantung pada model yang kamu pakai.
+
+## Tepuk dua kali
+
+Fitur ini mati sampai kamu menyalakannya, karena mikrofon harus tetap terbuka selama Nochi menunggu.
+
+- **Hanya kerasnya suara yang diukur.** Tidak ada suara yang direkam atau dikirim, dan hasil ukurannya dilupakan setelah 2,5 detik. Yang disimpan hanya satu angka, yaitu kerasnya tepukan yang kamu ajarkan. Rekaman baru dimulai setelah dua tepukan, sama seperti saat kamu mengklik notch.
+- **Mikrofon ditutup** begitu fiturnya kamu matikan, begitu pengaturan ditutup sebelum Nochi hafal tepukanmu, dan selama Nochi dimatikan atau bersembunyi.
+- **Siapa pun bisa menepuk.** Nochi tidak mengenali orangnya. Teman di sebelahmu atau suara dari video pun bisa memanggilnya, dan ucapan yang terdengar sesudahnya dikerjakan sebagai perintah. Karena itu, jangan menyalakannya bersama **Akses penuh**.
+- **Layar terkunci.** Tepukan diabaikan di Hyprland, GNOME, dan KDE Plasma. Di desktop lain, ini berlaku untuk swaylock, hyprlock, gtklock, waylock, i3lock, slock, dan xsecurelock. Kalau pengunci layarmu tidak ada di daftar ini, jangan nyalakan fiturnya di tempat yang dilewati orang lain.
 
 ## Halaman web dan file dari orang lain
 
