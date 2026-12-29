@@ -33,7 +33,7 @@ body:
     attributes:
       label: Versi Nochi
       description: Keluaran `git describe --tags` di folder Nochi, atau rilis tempat kamu mengunduh AppImage-nya.
-      placeholder: v1.2.0
+      placeholder: v1.3.0
     validations:
       required: true
   - type: input

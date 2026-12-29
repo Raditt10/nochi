@@ -2,7 +2,9 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [1.3.0] - 2026-12-29
+
+Nochi sekarang cukup satu file yang tinggal diklik dua kali, bisa dipanggil dengan tepuk tangan, dan matanya mengikuti kursor.
 
 ### Ditambahkan
 - AppImage: satu file yang sudah berisi semuanya, dari Quickshell, model suara, sampai opencode. Unduh, izinkan dijalankan, lalu klik dua kali. Nochi masuk ke menu aplikasi dan login dengan sendirinya, dan hilang dari keduanya begitu filenya dihapus.
@@ -64,6 +66,7 @@ Rilis publik pertama, untuk caelestia shell v2.6.0.
 - `install.sh` yang mencocokkan sidik jari setiap unduhan dan aman dijalankan berulang kali, serta `uninstall.sh` yang mengembalikan caelestia seperti semula.
 - Panduan lengkap berbahasa Indonesia di `docs/panduan/`.
 
+[1.3.0]: https://github.com/Raditt10/nochi/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Raditt10/nochi/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Raditt10/nochi/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Raditt10/nochi/releases/tag/v1.0.0
