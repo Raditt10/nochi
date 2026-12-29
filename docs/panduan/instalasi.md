@@ -41,7 +41,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 claude          # ikuti langkah login-nya
 ```
 
-**opencode**, untuk ChatGPT, Gemini, OpenRouter, dan yang lain:
+**opencode** versi 1 atau 2, untuk ChatGPT, Gemini, OpenRouter, dan yang lain:
 
 ```bash
 curl -fsSL https://opencode.ai/install | bash

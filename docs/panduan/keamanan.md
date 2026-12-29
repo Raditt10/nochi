@@ -29,7 +29,7 @@ Rekaman ditulis di `$XDG_RUNTIME_DIR/nochi.wav`, yang berada di memori dan hanya
 
 Perbedaan pentingnya ada di **Otomatis**. Untuk Claude, penilaiannya dilakukan [mode otomatis Claude Code](https://code.claude.com/docs/en/permission-modes). Layanan lain tidak punya penilaian seperti itu, jadi perintah di luar daftar tadi langsung jalan.
 
-Aturan izin yang sudah kamu tulis di `~/.claude/settings.json` juga berlaku untuk Nochi, karena yang bekerja adalah Claude Code yang sama.
+Aturan izin yang sudah kamu tulis di `~/.claude/settings.json` juga berlaku untuk Nochi, karena yang bekerja adalah Claude Code yang sama. Di layanan lain, yang berlaku hanya izin yang kamu pilih di Nochi. Aturan di pengaturan opencode-mu sendiri diabaikan, juga yang lebih ketat.
 
 > [!WARNING]
 > Daftar perintah yang ditolak mencegah kekeliruan. Daftar itu bukan pagar untuk AI yang mencari jalan lain, misalnya lewat skrip. Kalau butuh pemisahan yang sungguh-sungguh, jalankan di akun atau mesin virtual tersendiri.
@@ -39,7 +39,7 @@ Aturan izin yang sudah kamu tulis di `~/.claude/settings.json` juga berlaku untu
 1. **Menghapus lewat Sampah.** AI diminta memakai `gio trash`, supaya file yang salah hapus bisa dikembalikan. Perintah `rm` sendiri ditolak di **Edit file**, dan di **Otomatis** untuk layanan selain Claude.
 2. **Tidak ada `sudo` diam-diam.** Nochi tidak punya kata sandimu. Perintah yang butuh `sudo` dibukakan di terminal, dan kamu yang memutuskan.
 3. **Berhenti berarti berhenti.** Tombol ■ mengakhiri AI beserta semua program yang sedang dijalankannya. Hal yang sama terjadi kalau Nochi atau caelestia dimatikan, dimuat ulang, atau crash.
-4. **Batas langkah.** Di luar Claude, tugas berhenti setelah 100 langkah supaya model yang berputar-putar tidak membengkakkan tagihan.
+4. **Batas langkah.** Di luar Claude, tugas berhenti setelah 100 langkah supaya model yang berputar-putar tidak membengkakkan tagihan. Sub-agen dimatikan di sana, karena langkah dan biayanya tidak ikut terhitung.
 5. **Tidak menebak yang berbahaya.** Kalau ucapanmu kurang jelas dan akibatnya tidak bisa dibatalkan, AI diminta bertanya dulu.
 
 Nomor 1, 2, dan 5 adalah instruksi untuk AI di `prompt.md`, jadi kekuatannya bergantung pada model yang kamu pakai.

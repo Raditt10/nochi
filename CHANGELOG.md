@@ -9,6 +9,13 @@ Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](htt
 
 ### Diubah
 - Logo baru: kepala Nochi dari satu garis cahaya, dengan huruf yang digambar sendiri. Ikon di menu aplikasi ikut berganti.
+- Selain Claude, AI mengerjakan tugasnya sendiri tanpa sub-agen, supaya batas 100 langkah dan biaya yang tampil selalu benar.
+
+### Diperbaiki
+- ChatGPT, Gemini, dan layanan lain jalan dengan opencode 2. Versi itu mengubah perintahnya, jadi sebelumnya daftar model selalu gagal dimuat.
+- Di opencode 1 yang baru dipasang, daftar model tidak lagi macet. Dulu unduhan pertamanya dihentikan setelah 20 detik, dan itu menahan unduhan berikutnya.
+- Tombol ✓ membuka daftar model kalau modelnya belum dipilih. Pesan tentang apa yang kurang pindah ke bagian atas, supaya langsung terlihat.
+- Aturan di pengaturan opencode-mu sendiri tidak bisa lagi melonggarkan izin yang kamu pilih di Nochi.
 
 ## [1.2.0] - 2026-12-28
 

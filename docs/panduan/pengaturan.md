@@ -25,8 +25,8 @@ Model, izin, dan API key diingat terpisah untuk tiap layanan. Jadi kamu bisa bol
 ## API key
 
 1. Pilih layanannya.
-2. Klik ikon panah di kanan kolom kunci untuk membuka halaman pembuatan kunci di situsnya.
-3. Tempel kuncinya, pilih model, lalu klik ✓.
+2. Klik ikon panah di kanan kolom kunci untuk membuka halaman pembuatan kunci di situsnya. Di **Lainnya**, opencode 2 tidak menyertakan alamatnya, jadi yang terbuka adalah daftar layanan di dokumentasi opencode.
+3. Tempel kuncinya, pilih model, lalu klik ✓. Kalau modelnya terlewat, ✓ membukakan daftarnya dulu.
 
 | Tulisan di kolom kunci | Artinya |
 | :--- | :--- |

@@ -4,7 +4,7 @@
 # a rejected login, silence (must not reach Claude), and a task whose command must stop when the shell restarts or crashes.
 # An answer is read aloud by a fake voice, numbers in words, and an error is not.
 # Then feeds the shelf: five slots, only files and pictures, and the user's own files stay as they are.
-# At last it saves a Gemini key on the settings page and does the same with a fake opencode, which never stops by itself.
+# At last it saves a Gemini key on the settings page and does the same with a fake opencode of both versions, which never stops by itself.
 # In between it changes its colour, which has to last and must not call the AI. The website is only looked through.
 here=$(dirname "$(realpath "$0")"); T=$(mktemp -d); QS=$(command -v qs || command -v quickshell)
 trap 'kill $pid 2>/dev/null; rm -rf "$T"' EXIT
@@ -45,11 +45,11 @@ ShellRoot {
     Agent { id: agent; home: "$T"; projects: ""; instructions: ""; provider: "google"; model: ""; mode: ""; label: ""; keyFile: "" }
     IpcHandler {
         target: "agent"
-        function may(mode: string): string { // what opencode may do: edit, any command, one that cannot be undone, ask
+        function may(mode: string): string { // what opencode may do: edit, any command, one that cannot be undone, ask, start sub-agents
             agent.mode = mode;
             const rules = agent.allowed;
             const bash = rules.bash ?? { "*": rules["*"] };
-            return [rules.edit ?? rules["*"], bash["*"], bash["rm *"] ?? bash["*"], rules.question ?? rules["*"]].join(" ");
+            return [rules.edit ?? rules["*"], bash["*"], bash["rm *"] ?? bash["*"], rules.question ?? rules["*"], rules.task ?? rules["*"]].join(" ");
         }
     }
     Settings { id: settings; colours: root.colours; home: "$T" }
@@ -61,7 +61,8 @@ ShellRoot {
         function paint(accent: string): void { settings.paint(accent); }
         function forget(): void { settings.forget = true; }
         function price(id: string, dollars: real): string { return settings.price({ id: id, name: "", input: dollars, output: dollars * 5 }); }
-        function save(key: string): string { settings.key = key; settings.save(); return settings.note; }
+        function save(key: string): string { settings.key = key; settings.save(); return settings.note + settings.picking; }
+        function others(): string { return settings.services.map(service => service.name).join(" "); }
         function state(): string { return [settings.provider, settings.model, settings.mode, settings.voice, settings.keyFile.split("/").pop(), settings.ready, (settings.lists[settings.picked] ?? []).map(m => m.id)].join("|"); }
     }
 }
@@ -77,7 +78,22 @@ esac
 E2
 cat > "$T/.local/bin/opencode" <<'E2'
 #!/bin/bash
-say() { echo "{\"type\":\"$1\",\"sessionID\":\"s2\",\"part\":$2}"; }
+say() { echo "{\"type\":\"$1\",\"sessionID\":\"s2\",\"${3:-part}\":$2}"; }
+[[ $v || ! -e $0.2 ]] && v=1 || v=2
+case "$v $*" in
+*--version) (( v == 1 )) && echo 1.19.3 || echo opencode v2.6.7; exit ;;
+"2 serve --stdio --port 0") rm -f "$0.loaded"; echo '{"url":"http://x"}'; exec cat ;; # ends when nobody listens any more
+"2 --server http://x models") sleep .3; touch "$0.loaded"; exit ;; # the lists stay empty until then
+"2 --server http://x api integration.list") [[ -e $0.loaded ]] && echo '{"data":[{"id":"mistral","name":"Mistral","methods":[{"type":"key"}]},{"id":"azure","name":"Azure","methods":[{"type":"key","form":[{}]}]}]}'; exit ;;
+"2 --server http://x api model.list") [[ -e $0.loaded && $OPENCODE_PASSWORD ]] || exit
+    v=1 OPENCODE_DISABLE_MODELS_FETCH=1 "$0" models --pure --verbose > "$0.list"
+    grep '^[ {}]' "$0.list" | jq -sc '{data: map({id, providerID, name, time: {released: .release_date[:4] | tonumber}, capabilities: {tools: .capabilities.toolcall}, cost: [.cost]})}'; exit ;;
+"1 models --refresh --pure --verbose") echo '{"x":{"id":"mistral","name":"Mistral","env":["KEY"]},"y":{"id":"azure","name":"Azure","env":["NAME","KEY"]}}' > .cache/opencode/models.json ;;
+"1 models "*--refresh*) exit 1 ;; # a service that somebody waits for
+"1 models "*"--pure --verbose") [[ $OPENCODE_DISABLE_MODELS_FETCH ]] || exit 1 ;; # or it blocks the next download
+"1 run --pure "*" --dir $PWD "* | "2 run --standalone --format"*) ;;
+*) echo "Unrecognized flag: $*" >&2; exit 1 ;;
+esac
 if [[ $1 == models ]]; then
     [[ -p /dev/stdout ]] && exit # the real one loses most of a long list in a pipe
     [[ -e $0.slow ]] && sleep 1
@@ -92,6 +108,11 @@ if [[ $1 == models ]]; then
     exit
 fi
 p=$(cat)
+case $v$p in
+2reject) say error '{"type":"provider.auth","message":"API key not valid.","status":400}' error; exit 1 ;;
+2gone) say error '{"type":"provider.no-route","message":"Model unavailable: google/old"}' error; exit 1 ;;
+2offline) say retry '{"type":"provider.transport","message":"Unable to connect. Is the computer able to access the url?"}' error; exec sleep 60 ;;
+esac
 case $p in
 reject) echo '{"type":"error","sessionID":"s2","error":{"name":"APIError","data":{"message":"API key not valid.","statusCode":400}}}'; exit 1 ;;
 gone) echo 'timestamp=1 level=ERROR message=failed error="ProviderModelNotFoundError: Model not found: google/old."' >&2; sleep .1
@@ -101,10 +122,10 @@ offline) echo 'timestamp=1 level=ERROR message="stream error" modelID=new error.
 loop) while sleep .005; do say step_start '{}'; done ;;
 long) setsid sleep 60 & echo $! > "${0%/*}/claude.pid"; wait ;;
 *) say step_start '{}'; say text '{"text":"Sebentar"}'; say tool_use '{"tool":"bash","state":{"input":{"command":"true"}}}'; say step_start '{}'
-    say text "{\"text\":\"$p ${*: -4} $(jq -r '.provider.google.options.apiKey, .permission.edit' <<< "$OPENCODE_CONFIG_CONTENT" | tr '\n' ' ')\"}" ;;
+    say text "{\"text\":\"$p ${*: -4} $(jq -r '.provider.google.options.apiKey, .permission.edit, .agent.nochi.permission.edit, .websearch.provider' <<< "$OPENCODE_CONFIG_CONTENT" | tr '\n' ' ')\"}" ;;
 esac
 E2
-mkdir -p "$T/.cache/opencode"; echo '{"x":{"id":"mistral","name":"Mistral","env":["KEY"]},"y":{"id":"azure","name":"Azure","env":["NAME","KEY"]}}' > "$T/.cache/opencode/models.json"
+mkdir -p "$T/.cache/opencode"
 ffmpeg -v error -f lavfi -i anullsrc=r=16000:cl=mono -t 3 "$T/silence.wav"
 cat > "$T/.local/bin/pw-record" <<E2
 #!/bin/bash
@@ -195,27 +216,35 @@ shows() {
 keys="$T/.config/nochi/keys"
 start; expect "Claude is the default" '"provider":"claude","model":"","mode":"auto"'; wears "the colour survives a crash" "#fbd452"
 may() { for mode in "$@"; do "$QS" -p "$T" ipc call agent may "$mode" 2>/dev/null; done; }
-[[ $(may plan acceptEdits auto unknown bypassPermissions) == "deny deny deny deny
-allow deny deny deny
-allow allow deny deny
-allow allow deny deny
-allow allow allow deny" ]] && echo "ok: opencode may do what the mode says" || { may plan acceptEdits auto unknown bypassPermissions; fail "modes of opencode"; }
+[[ $(may plan acceptEdits auto unknown bypassPermissions) == "deny deny deny deny deny
+allow deny deny deny deny
+allow allow deny deny deny
+allow allow deny deny deny
+allow allow allow deny deny" ]] && echo "ok: opencode may do what the mode says" || { may plan acceptEdits auto unknown bypassPermissions; fail "modes of opencode"; }
 page open; page pick google; shows "models that can use tools, newest first" "claude||auto|F2||google|new,old"
 [[ "$(page price x-free 0)|$(page price x 0)|$(page price x 0.3)" == 'gratis||$0.30 / $1.50' ]] && echo "ok: a model without a known price is not called free" || fail "price"
 page pick mistral; shows "a service without a key shows its models too" "claude||auto|F2||google|new,old"
-[[ $(page save "") == "Isi dulu API key Mistral." && $(page save k) == "Pilih dulu modelnya." && ! -e $keys ]] && echo "ok: nothing is saved while something is missing" || fail "incomplete settings"
+[[ $(page save "") == "Isi dulu API key Mistral." && $(page save k) == "Pilih dulu modelnya.model" && ! -e $keys ]] && echo "ok: nothing is saved while something is missing, and it opens the models" || fail "incomplete settings"
+[[ $(page others) == Mistral ]] && echo "ok: lists the other services that only need a key" || fail "other services: $(page others)"
 page pick google; page choose model new; page choose mode plan; page choose voice M1; page save " rahasia " > /dev/null; shows "saves a service, model, mode, voice and key" "google|new|plan|M1|google|google|new,old"
 [[ $(cat "$keys/google") == rahasia && $(stat -c %a "$keys/google") == 600 ]] && ! grep -r rahasia "$T/.config/nochi/settings.json" "$T/log" && echo "ok: only the user can read the key" || fail "key file"
 page open; page paint pink; page choose voice F4; page save "" > /dev/null; shows "saves a voice along with a colour" "google|new|plan|F4|google|google|new,old"
 stops "restarts, with opencode as well" "$QS" -p "$T" kill
 start; expect "the settings survive a restart" '"provider":"google","model":"new","mode":"plan"'; wears "and so does the colour" "#ff9cb7"
-call ask three; expect "opencode answers, with the key as a file" "\"answer\":\"three --dir $T --model google/new {file:$keys/google} deny\""
-call ask four; expect "follow-up in opencode" '"answer":"four --model google/new --session s2'
-call ask reject; expect "rejected key" 'menolak API key-nya'
-call ask gone; expect "a model that is gone" 'Model itu tidak tersedia'
-call ask lost; expect "a conversation that is gone starts anew" 'Percakapan tadi sudah tidak ada'; expect "without its old session" '"session":""'
-call ask offline; expect "no connection, tries again" 'Gemini tidak bisa dihubungi, mencoba lagi (1)'; expect "no connection, gives up" '"answer":"Gemini tidak bisa dihubungi'
-call ask loop; expect "a model that repeats itself is stopped" 'Sudah 100 langkah'
+for v in 1 2; do
+    if (( v == 2 )); then
+        touch "$T/.local/bin/opencode.2"; page open; page pick mistral; shows "opencode 2 lists the same" "google|new|plan|F4|google|google|new,old"
+        [[ $(page others) == Mistral ]] || fail "other services in opencode 2: $(page others)"; page pick google; page save "" > /dev/null
+    fi
+    call ask three; expect "opencode $v answers, with the key as a file" "\"answer\":\"three --agent nochi --model google/new {file:$keys/google} deny deny exa\""
+    call ask four; expect "follow-up in opencode $v" '"answer":"four --model google/new --session s2'
+    call ask reject; expect "rejected key" 'menolak API key-nya'
+    call ask gone; expect "a model that is gone" 'Model itu tidak tersedia'
+    call ask offline; expect "no connection, tries again" 'Gemini tidak bisa dihubungi, mencoba lagi (1)'; expect "no connection, gives up" '"answer":"Gemini tidak bisa dihubungi'
+    (( v == 2 )) && continue
+    call ask loop; expect "a model that repeats itself is stopped" 'Sudah 100 langkah'
+    call ask lost; expect "a conversation that is gone starts anew" 'Percakapan tadi sudah tidak ada'; expect "without its old session" '"session":""'
+done
 touch "$T/.local/bin/opencode.slow"; page open; page pick google; page forget; page save "" > /dev/null; shows "forgets a key, even before the services are listed" "google|new|plan|F4||google|new,old"; [[ ! -e $keys/google ]] || fail "the key is still there"
 quiet
 stops "crashes, with opencode as well" kill -KILL $pid

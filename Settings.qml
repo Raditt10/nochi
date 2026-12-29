@@ -37,7 +37,7 @@ Item {
     property bool missing // opencode is not installed
 
     readonly property string folder: `${home}/.config/nochi`
-    readonly property string title: ({ service: "Layanan AI", model: `Model ${nameOf(picked)}`, mode: `Izin ${nameOf(picked)}`, voice: "Suara Nochi" })[picking] ?? "Pengaturan"
+    readonly property string title: ({ service: "Layanan AI", model: `Model ${nameOf(picked)}`, mode: `Izin ${nameOf(picked)}`, voice: "Suara Nochi" })[picking] ?? (note || "Pengaturan")
     readonly property var tiles: [
         { id: "claude", name: "Claude", keys: "https://platform.claude.com/settings/keys" },
         { id: "openai", name: "ChatGPT", keys: "https://platform.openai.com/api-keys" },
@@ -112,7 +112,6 @@ Item {
         modes = Object.assign({}, saved.modes);
         speaker = saved.voice;
         forget = painted = false;
-        note = picking = "";
         draftKey.reload();
         keyInput.forceActiveFocus();
         if (!lister.running) {
@@ -123,7 +122,7 @@ Item {
 
     function close(): void {
         keyInput.clear();
-        picking = "";
+        note = picking = "";
     }
 
     function back(): bool {
@@ -182,7 +181,9 @@ Item {
     function save(): void {
         const usable = picked === "claude" || key.trim() || draftKey.exists || ready.includes(picked);
         note = !usable ? `Isi dulu API key ${nameOf(picked)}.` : picked !== "claude" && !models[picked] ? "Pilih dulu modelnya." : "";
-        if (note)
+        if (note && usable)
+            pickModel();
+        else if (note)
             keyInput.forceActiveFocus();
         else if (key.trim() || forget)
             keeper.running = true;
@@ -260,21 +261,34 @@ Item {
         }
     }
 
-    // Asks opencode which services are ready, and for their models that can use tools, newest first.
-    // It is given a made-up key for a service without one, because it only lists what has a key. Nothing is sent to the service.
-    // The list goes through a file, because opencode exits before a pipe has taken all of it.
+    // Asks opencode which services are ready, and for their models that can use tools, newest first. Version 1 prints them,
+    // version 2 has them in its server, which ends with this script.
+    // It is given a made-up key for a service without one, because it only lists what has a key. The real keys are not used for this.
+    // The lists go through a file, because opencode exits before a pipe has taken all of it.
     Process {
         id: lister
 
         property string service // "" for all that are ready
 
-        command: ["bash", "-c", `cd "$1"; PATH="$1/.local/bin:$1/.opencode/bin:$PATH"; command -v opencode > /dev/null || exit 127; list=$(mktemp); trap 'rm "$list"' EXIT; export OPENCODE_DISABLE_AUTOUPDATE=1 OPENCODE_CONFIG_CONTENT=$(
+        command: ["timeout", "60", "bash", "-c", `cd "$1"; PATH="$1/.local/bin:$1/.opencode/bin:$PATH"; command -v opencode > /dev/null || exit 127
+            export OPENCODE_DISABLE_AUTOUPDATE=1 OPENCODE_CONFIG_CONTENT=$(
                 { ls "$2"; echo "$3"; } 2>/dev/null | jq -Rnc '{provider: ([inputs | select(. != "" and . != "claude") | {(.): {options: {apiKey: "-"}}}] | add // {})}')
-            [ -e .cache/opencode/models.json ] || refresh=--refresh
-            timeout 20 opencode models $3 $refresh --pure --verbose > "$list"
-            grep '^[ {}]' "$list" | jq -sc 'group_by(.providerID) | map({(.[0].providerID):
-                (map(select(.capabilities.toolcall)) | sort_by(.release_date) | reverse | map({id, name, input: .cost.input, output: .cost.output}))}) | add // {}' || echo '{}'
-            [ "$3" ] || jq -c '[.[] | select((.env | length) == 1 and .id != "anthropic") | {id, name, keys: .doc}] | sort_by(.name | ascii_downcase)' .cache/opencode/models.json`,
+            list=$(mktemp -d); trap 'rm -r "$list"' EXIT
+            if [[ $(opencode --version) == 1.* ]]; then
+                services=.cache/opencode/models.json # only a new installation has to download it, and a download that is cut off blocks the next one
+                if [ "$3" ] || [ -e $services ]; then export OPENCODE_DISABLE_MODELS_FETCH=1; else refresh=--refresh; fi
+                opencode models $3 $refresh --pure --verbose > "$list/all"; grep '^[ {}]' "$list/all" > "$list/models"
+            else
+                export OPENCODE_PASSWORD=$(head -c 24 /dev/urandom | base64); coproc opencode serve --stdio --port 0
+                read -r ready <&$COPROC; ask() { opencode --server "$(jq -r .url <<< "$ready")" "$@"; }
+                ask models > /dev/null # waits until every service is loaded, the next two do not
+                ask api model.list > "$list/models"; services=$list/services; ask api integration.list > $services
+            fi
+            jq -sc 'map(if has("data") then .data[] else . end) | group_by(.providerID) | map({(.[0].providerID):
+                (map(select(.capabilities | .toolcall or .tools)) | sort_by(.release_date // .time.released) | reverse
+                | map(([.cost] | flatten[0]) as $cost | {id, name, input: $cost.input, output: $cost.output}))}) | add // {}' "$list/models" || echo '{}'
+            [ "$3" ] || jq -c '[(.data // .)[] | select(.id != "anthropic" and if .methods then any(.methods[]; .type == "key" and (.form | not)) else (.env | length) == 1 end)
+                | {id, name, keys: .doc}] | sort_by(.name | ascii_downcase)' $services`,
             "bash", root.home, `${root.folder}/keys`, service]
         stdout: StdioCollector { id: listed }
         onExited: code => {
@@ -619,16 +633,6 @@ Item {
                     }
                 }
             }
-        }
-
-        Label {
-            x: 4
-            width: root.width - 8
-            height: 22
-            visible: text !== ""
-            color: root.colours.m3error
-            font.pixelSize: 13
-            text: root.note
         }
     }
 

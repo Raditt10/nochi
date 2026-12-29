@@ -64,9 +64,9 @@ Cari pesannya di tabel, atau ikuti [langkah memeriksa](#memeriksa-sendiri) di ba
 | Pesan | Penyebab dan solusi |
 | :--- | :--- |
 | "Isi dulu API key …" | Layanan itu belum punya kunci atau login. |
-| "Pilih dulu modelnya" | Selain Claude, modelnya harus dipilih. |
+| "Pilih dulu modelnya" | Selain Claude, modelnya harus dipilih. Tombol ✓ membukakan daftarnya. |
 | "Butuh opencode, lihat README" | Selain Claude, semua layanan memakai opencode. [Pasang dulu](instalasi.md#menyiapkan-otaknya). |
-| "Daftarnya gagal dimuat" | Klik untuk mengulang. Kalau tetap gagal, jalankan `opencode models` di terminal untuk melihat penyebabnya. |
+| "Daftarnya gagal dimuat" | [Perbarui Nochi](instalasi.md#memperbarui-nochi), karena v1.2.0 dan sebelumnya belum mengenal opencode 2. Lalu klik untuk mengulang. Kalau tetap gagal, jalankan `opencode models` di terminal untuk melihat penyebabnya. |
 | "API key-nya gagal disimpan" | Folder `~/.config/nochi` tidak bisa ditulis. Periksa pemilik dan ruang disknya. |
 
 ## Suara Nochi

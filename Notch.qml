@@ -504,6 +504,7 @@ Item {
         Label {
             width: buttons.x - 10 - (time.visible ? time.width + 10 : 0)
             height: 46
+            color: root.phase === "settings" && settings.title === settings.note ? root.tones.m3error : root.tones.m3onSurface
             text: root.feeding ? (shelf.giving ? "Tarik ke tujuannya" : "Aaa… lepas di sini") : shelf.note || shelf.pointed?.label || (({
                 idle: "Klik, lalu bicara",
                 settings: settings.title,

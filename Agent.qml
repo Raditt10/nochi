@@ -26,7 +26,11 @@ Scope {
         if (mode === "plan" || mode === "acceptEdits")
             return { "*": "deny", read: "allow", glob: "allow", grep: "allow", list: "allow", webfetch: "allow", websearch: "allow", external_directory: "allow",
                 edit: mode === "plan" ? "deny" : "allow" };
-        const rules = { "*": "allow", question: "deny" }; // nobody can answer
+        const rules = {
+            "*": "allow",
+            question: "deny", // nobody can answer
+            task: "deny" // the steps and costs of a sub-agent are not counted, and rules in the user's own settings could loosen what it may do
+        };
         if (mode !== "bypassPermissions")
             rules.bash = Object.assign({ "*": "allow" }, ...refused.map(command => ({ [command]: "deny" })));
         return rules;
@@ -69,9 +73,10 @@ Scope {
     }
 
     function describe(tool: string, input: var): string {
-        const file = (input.file_path ?? input.filePath ?? "").split("/").pop();
+        const file = (input.file_path ?? input.filePath ?? input.path ?? "").split("/").pop();
         switch (tool.toLowerCase()) {
-        case "bash": return input.description || input.command;
+        case "bash":
+        case "shell": return input.description || input.command;
         case "read": return `Membaca ${file}`;
         case "edit":
         case "write": return `Mengubah ${file}`;
@@ -133,8 +138,12 @@ Scope {
     }
 
     function onOpencode(event: var): void {
-        const part = event.part;
+        const { part, error } = event;
         session = event.sessionID;
+        if (event.type === "retry") {
+            again(error.message);
+            return;
+        }
         patience.stop();
         tries = 0;
         switch (event.type) {
@@ -154,22 +163,29 @@ Scope {
             cost += part.cost ?? 0;
             break;
         case "error":
-            if (event.error.name !== "UnknownError" || !problem) // that one only points to the log, see onLog
-                problem = (event.error.data?.message ?? event.error.name) + (event.error.data?.statusCode ? ` (${event.error.data.statusCode})` : "");
+            if (error.name !== "UnknownError" || !problem) { // that one only points to the log, see onLog
+                const code = error.status ?? error.data?.statusCode;
+                problem = (error.message ?? error.data?.message ?? error.name).replace("Model unavailable", "Model not found") + (code ? ` (${code})` : "");
+            }
         }
     }
 
-    // opencode tries again for ever when a service does not answer, and only its log says so
+    // opencode tries again for ever when a service does not answer
+    function again(failure: string): void {
+        problem = failure;
+        status = `${(reason(failure) || `${label} belum menjawab.`).split(/\.( |$)/)[0]}, mencoba lagi (${++tries})…`;
+        if (!patience.running)
+            patience.start();
+    }
+
+    // Version 1 of opencode only says so in its log
     function onLog(line: string): void {
         if (!active || agent.queued)
             return;
         const failure = line.match(/ message="stream error" .* error\.error="(?:\w+: )?(.*)"$/)?.[1];
         const missing = line.match(/ProviderModelNotFoundError: ([^"]*)/)?.[1];
         if (failure) {
-            problem = failure;
-            status = `${(reason(failure) || `${label} belum menjawab.`).split(/\.( |$)/)[0]}, mencoba lagi (${++tries})…`;
-            if (!patience.running)
-                patience.start();
+            again(failure);
         } else if (missing) {
             problem = missing;
         } else if (!line.startsWith("timestamp=")) {
@@ -206,8 +222,10 @@ Scope {
             "--append-system-prompt-file", root.instructions,
             ...(root.keyFile ? ["--settings", JSON.stringify({ apiKeyHelper: `cat '${root.keyFile}'` })] : []),
             ...(root.session ? ["--resume", root.session] : [])]
-        readonly property var opencode: ["opencode", "run", "--pure", "--format", "json", "--title", "Nochi",
-            "--print-logs", "--log-level", "ERROR", "--dir", root.home, "--model", `${root.provider}/${root.model}`,
+        // Version 2 needs a server of its own, because the shared one does not know the rules and the key below
+        readonly property var opencode: ["bash", "-c",
+            'case $(opencode --version < /dev/null) in 1.*) set -- --pure --print-logs --log-level ERROR --dir "$PWD" "$@" ;; *) set -- --standalone "$@" ;; esac; exec opencode run "$@"', "bash",
+            "--format", "json", "--title", "Nochi", "--agent", "nochi", "--model", `${root.provider}/${root.model}`,
             ...(root.session ? ["--session", root.session] : [])]
 
         workingDirectory: root.home
@@ -217,12 +235,14 @@ Scope {
             PATH: `${root.home}/.local/bin:${root.home}/.opencode/bin:${Quickshell.env("PATH")}`, // where their installers put them, a shell started at login may not look there
             OPENCODE_DISABLE_FFF: "1", // or every run leaves a library of 5 MB in /tmp, which can be memory. It searches with ripgrep instead.
             OPENCODE_DISABLE_AUTOUPDATE: "1",
-            OPENCODE_ENABLE_EXA: "1", // web search
+            OPENCODE_ENABLE_EXA: "1", // web search in version 1
             OPENCODE_CONFIG_CONTENT: JSON.stringify({
                 share: "disabled",
                 snapshot: false,
+                websearch: { provider: "exa" }, // version 2 would ask which one, and nobody can answer
                 instructions: [root.instructions],
                 permission: root.allowed,
+                agent: { nochi: { mode: "primary", permission: root.allowed } }, // comes last, or rules in the user's own settings could loosen it
                 provider: root.keyFile ? { [root.provider]: { options: { apiKey: `{file:${root.keyFile}}` } } } : {}
             })
         })

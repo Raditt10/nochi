@@ -44,12 +44,14 @@ Hanya kotak Claude Code dan opencode yang berhubungan dengan internet. Sisanya b
 | | Claude | Layanan lain |
 | :--- | :--- | :--- |
 | Program | `claude -p --output-format stream-json` | `opencode run --format json` |
-| Izin | `--permission-mode` | Aturan `permission` lewat `OPENCODE_CONFIG_CONTENT` |
+| Izin | `--permission-mode` | Agen `nochi` dengan aturannya sendiri, lewat `OPENCODE_CONFIG_CONTENT` |
 | API key | Dibaca oleh `apiKeyHelper` | Dirujuk sebagai `{file:…}` |
 | Instruksi | `prompt.md` ditambahkan ke instruksi sistem | `prompt.md` di `instructions` |
 | Lanjutan | `--resume` | `--session` |
 
 Di kedua program, API key hanya dirujuk lewat alamat berkasnya. Jadi kuncinya tidak terlihat di daftar proses.
+
+**Dua versi opencode.** Versi 1 dan 2 dipanggil dengan cara yang berbeda, jadi Nochi memeriksa versinya dulu. Di versi 2, setiap perintah mendapat server opencode sendiri yang mati begitu selesai, karena server bersamanya tidak tahu izin dan kunci yang kamu pilih di Nochi. Daftar modelnya juga ditanyakan ke server seperti itu.
 
 **Menghentikan tugas.** AI dan program yang dijalankannya dibungkus `setpriv --pdeathsig TERM` dua lapis. Lapis pertama ikut mati kalau Nochi atau caelestia ditutup paksa. Lapis kedua lalu membereskan semua proses di bawahnya. Karena itu tidak ada tugas yang tertinggal di belakang layar.
 
@@ -112,7 +114,7 @@ Kode Nochi sendiri tidak masuk ke caelestia. `Wrapper.qml` memuatnya lewat alama
 
 `./check.sh` menjalankan salinan notch tanpa jendela, dengan `claude`, `opencode`, mikrofon, dan suara palsu. Jadi tesnya tidak pernah memakai kuota, dan tidak menyentuh pengaturanmu. Yang diperiksa antara lain:
 
-- perintah, perintah lanjutan, dan pesan galat di kedua mesin,
+- perintah, perintah lanjutan, dan pesan galat di Claude Code, opencode 1, dan opencode 2,
 - keheningan tidak pernah dikirim ke AI,
 - tugas benar-benar berhenti saat Nochi dimuat ulang atau crash,
 - batas tiap izin,
