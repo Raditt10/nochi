@@ -236,30 +236,28 @@
 
   <section class="install" id="pasang">
     <div class="text">
-      <h2>Pasang Nochi.</h2>
-      <p>Gratis dan open source, berlisensi Apache 2.0. Yang dibutuhkan:</p>
+      <h2>Satu file, tinggal dibuka.</h2>
+      <p>Semuanya sudah ada di dalam, sampai model suaranya. Gratis dan open source, berlisensi Apache 2.0. Yang dibutuhkan:</p>
       <ul>
-        <li>Linux dengan PipeWire</li>
-        <li><a href="https://quickshell.org/docs/guide/install-setup">Quickshell</a>, yang menggambar Nochi</li>
-        <li><a href="https://claude.com/product/claude-code">Claude Code</a> atau <a href="https://opencode.ai">opencode</a>, cukup salah satu</li>
-        <li>Ruang kosong sekitar 800 MB untuk model suara</li>
+        <li>Linux keluaran 2023 ke atas, di komputer Intel atau AMD 64-bit</li>
+        <li>PipeWire, yang biasanya sudah ada</li>
+        <li>API key layanan AI pilihanmu, atau <a href="https://claude.com/product/claude-code">Claude Code</a> untuk Claude</li>
       </ul>
     </div>
     <ol>
       <li>
-        <h3>Pasang paketnya</h3>
-        <figure><figcaption>Arch Linux</figcaption><pre><code>sudo pacman -S --needed quickshell base-devel git cmake curl jq pipewire-audio ffmpeg</code></pre></figure>
-        <figure><figcaption>Ubuntu dan Debian, Quickshell dipasang terpisah</figcaption><pre><code>sudo apt install build-essential git cmake curl jq patch pipewire-bin libglib2.0-bin ffmpeg</code></pre></figure>
+        <h3>Unduh Nochi</h3>
+        <a class="button full" href="https://github.com/Raditt10/nochi/releases/latest/download/Nochi-x86_64.AppImage">Unduh AppImage, 800 MB</a>
       </li>
       <li>
-        <h3>Ambil dan pasang Nochi</h3>
-        <figure><figcaption>Ganti ~/Projects dengan folder proyekmu, atau hapus opsinya</figcaption><pre><code>git clone https://github.com/Raditt10/nochi.git ~/nochi
-cd ~/nochi
-./install.sh --projects ~/Projects</code></pre></figure>
+        <h3>Izinkan dijalankan</h3>
+        <p>Klik kanan filenya, buka Properties, lalu nyalakan izin menjalankannya sebagai program.</p>
+        <figure><figcaption>Atau dari terminal</figcaption><pre><code>chmod +x ~/Downloads/Nochi-x86_64.AppImage</code></pre></figure>
       </li>
       <li>
-        <h3>Nyalakan, lalu bicara</h3>
-        <p>Buka Nochi dari menu aplikasi, lalu klik notch di tengah atas layar. Pintasan keyboard, caelestia, dan distro lain dijelaskan di <a href="https://github.com/Raditt10/nochi/blob/main/docs/panduan/instalasi.md">panduan instalasi</a>.</p>
+        <h3>Klik dua kali, lalu bicara</h3>
+        <p>Nochi muncul di tengah atas layar, masuk ke menu aplikasi, dan berikutnya menyala sendiri. Klik gerigi untuk memilih AI-mu, lalu klik notch dan mulai bicara.</p>
+        <p>Pintasan keyboard dan cara mencopotnya ada di <a href="https://github.com/Raditt10/nochi/blob/main/docs/panduan/instalasi.md#appimage">panduan</a>. Memakai caelestia shell atau prosesor ARM? <a href="https://github.com/Raditt10/nochi#dari-kode-sumber">Pasang dari kode sumber</a>.</p>
       </li>
     </ol>
   </section>

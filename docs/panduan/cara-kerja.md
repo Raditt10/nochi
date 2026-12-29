@@ -100,6 +100,19 @@ Isi notch, `Notch.qml`, tidak tahu di desktop mana ia berada. Yang menempatkanny
 
 `prompt.md` memberi AI cara mengendalikan jendela di tiap desktop.
 
+## Isi AppImage
+
+AppImage adalah satu file berisi folder yang dibuka langsung di tempatnya, tanpa diekstrak. Di dalamnya ada berkas Nochi yang sama, ditambah semua yang biasanya disiapkan sendiri:
+
+- **Quickshell dan Qt**, hanya bagian yang dipakai Nochi,
+- **whisper.cpp dan modelnya**, dengan varian untuk tiap generasi prosesor dan satu untuk Vulkan. Yang cocok dipilih saat berjalan,
+- **suara Nochi dan modelnya**,
+- **opencode**, `jq`, dan `ffmpeg` kecil yang hanya bisa membaca gambar. Kalau komputermu sudah punya, yang dipakai milikmu.
+
+Driver kartu grafis, PipeWire, dan pustaka dasar desktop tetap dari komputermu, karena harus cocok dengan sistemnya.
+
+`appimage.sh` membangun semuanya di wadah AlmaLinux 9. Program Linux jalan di sistem yang sama tuanya atau lebih baru dari tempatnya dibangun, dan AlmaLinux 9 lebih tua dari semua distro yang didukung. Skrip `nochi` yang ada di dalamnya sama, hanya saja ia juga menulis `nochi.desktop` ke menu aplikasi dan login saat alamat filenya berubah. Kedua berkas itu memakai `TryExec`, jadi desktop mengabaikannya begitu filenya dihapus.
+
 ## Sambungan ke caelestia
 
 `caelestia.patch` mengubah lima berkas dan menambah dua:

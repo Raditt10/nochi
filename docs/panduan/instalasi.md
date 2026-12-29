@@ -1,6 +1,59 @@
 # 1. Instalasi
 
+Ada dua cara memasang Nochi:
+
+| Cara | Untuk siapa |
+| :--- | :--- |
+| [AppImage](#appimage) | Hampir semua orang. Satu file, dan semuanya sudah ada di dalam. |
+| [Kode sumber](#persyaratan) | Pemakai [caelestia shell](#di-caelestia-shell), prosesor ARM, distro yang lebih tua, dan yang mau mengubah isinya. |
+
+## AppImage
+
+1. **Unduh** [Nochi-x86_64.AppImage](https://github.com/Raditt10/nochi/releases/latest/download/Nochi-x86_64.AppImage), sekitar 800 MB. Simpan di tempat yang tetap, misalnya folder pribadimu.
+2. **Izinkan dijalankan.** Klik kanan filenya, buka **Properties**, lalu nyalakan **Executable as Program** di GNOME, atau **Allow executing file as program** di tab **Permissions** pada desktop lain. Dari terminal:
+
+   ```bash
+   chmod +x ~/Nochi-x86_64.AppImage
+   ```
+
+3. **Klik dua kali.** Dua mata kecil muncul di tengah atas layar.
+4. **Pilih AI-mu.** Klik gerigi di notch, pilih layanannya, lalu tempel API key. opencode, program yang menjalankan ChatGPT, Gemini, dan yang lain, sudah ada di dalam. Untuk Claude, [pasang Claude Code](#menyiapkan-otaknya) dan login di sana dulu, karena program itu tidak boleh dibagikan ulang.
+
+Saat pertama dibuka, Nochi menambahkan dirinya ke menu aplikasi dan menyala sendiri setiap login. Kalau filenya kamu pindah atau ganti namanya, buka sekali dari tempat barunya.
+
+### Yang dipakai dari komputermu
+
+| | |
+| :--- | :--- |
+| Prosesor | Intel atau AMD 64-bit. |
+| Distro | Keluaran 2023 ke atas, yaitu yang punya glibc 2.34 dan PipeWire 0.3.65 atau lebih baru. Sudah dicoba di Ubuntu 24.04 dan 26.04, Debian 12 dan 13, Fedora 44, Arch, dan openSUSE Tumbleweed. |
+| Suara | PipeWire dengan `pw-record`. Biasanya sudah ada. Kalau belum, pasang `pipewire-bin` (Ubuntu, Debian), `pipewire-utils` (Fedora), `pipewire-tools` (openSUSE), atau `pipewire-audio` (Arch). Kalau suaranya masih diatur PulseAudio, pindah dulu ke PipeWire. |
+| FUSE | `fusermount3`, supaya filenya bisa dibuka tanpa diekstrak. Biasanya sudah ada, di paket `fuse3`. |
+| Kartu grafis | Opsional. Dengan driver Vulkan, ucapan disalin lebih cepat. |
+
+Tidak bisa memakai FUSE? Ekstrak sekali, lalu jalankan dari foldernya. Yang ini tidak menambahkan dirinya ke menu dan login:
+
+```bash
+~/Nochi-x86_64.AppImage --appimage-extract
+./squashfs-root/nochi
+```
+
+### Perintah dan pintasan
+
+Semua perintah `~/nochi/nochi …` di panduan ini juga berlaku untuk AppImage. Ganti alamatnya saja, misalnya `~/Nochi-x86_64.AppImage talk` untuk mulai mendengarkan. Pakai perintah itu saat membuat [pintasan keyboard](#pintasan-keyboard).
+
+### Memperbarui dan mencopot AppImage
+
+- **Memperbarui:** matikan Nochi (klik kanan di menu aplikasi, lalu **Matikan**), ganti filenya dengan [yang terbaru](https://github.com/Raditt10/nochi/releases/latest), lalu buka lagi. Pengaturan dan API key tidak tersentuh.
+- **Mencopot:** matikan Nochi, lalu hapus filenya. Nochi hilang dari menu dan tidak lagi dibuka saat login. Untuk membuang juga pengaturan, API key, dan daftar file titipannya:
+
+  ```bash
+  gio trash ~/.config/nochi ~/.local/share/nochi
+  ```
+
 ## Persyaratan
+
+Bagian ini dan selanjutnya untuk memasang dari kode sumber.
 
 | | Wajib | Opsional |
 | :--- | :--- | :--- |
@@ -41,7 +94,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 claude          # ikuti langkah login-nya
 ```
 
-**opencode** versi 1 atau 2, untuk ChatGPT, Gemini, OpenRouter, dan yang lain:
+**opencode** versi 1 atau 2, untuk ChatGPT, Gemini, OpenRouter, dan yang lain (di AppImage sudah ada):
 
 ```bash
 curl -fsSL https://opencode.ai/install | bash

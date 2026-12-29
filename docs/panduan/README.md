@@ -20,7 +20,9 @@ Semua yang perlu kamu tahu tentang **Nochi**, dari memasang sampai mengubah isin
 
 ## Mulai cepat
 
-Untuk yang sudah memasang [paketnya](instalasi.md#paket-yang-dibutuhkan) dan sudah masuk ke Claude Code:
+Cara termudah adalah [satu file AppImage](instalasi.md#appimage): unduh, izinkan dijalankan, lalu klik dua kali.
+
+Dari kode sumber, untuk yang sudah memasang [paketnya](instalasi.md#paket-yang-dibutuhkan) dan sudah masuk ke Claude Code:
 
 ```bash
 git clone https://github.com/Raditt10/nochi.git ~/nochi

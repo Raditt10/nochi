@@ -256,6 +256,7 @@ section:not(.desktop), footer { padding: 17vh var(--edge); }
 .install .text a, .permits .text a { color: var(--ink); }
 .install ol { counter-reset: step; display: grid; gap: 52px; min-width: 0; }
 .install ol > li { counter-increment: step; display: grid; gap: 18px; min-width: 0; }
+.install .button { justify-self: start; }
 .install h3 { display: flex; align-items: center; gap: 14px; }
 .install h3::before { content: counter(step); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--a); color: var(--deep); font-size: 17px; }
 figure { position: relative; padding: 16px 20px 18px; border-radius: 16px; background: #15151b; }

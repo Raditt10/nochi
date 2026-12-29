@@ -78,6 +78,8 @@ AI membaca isi halaman web dan file. Orang bisa menyelipkan kalimat di dalamnya 
 
 `install.sh` mengunci versi setiap unduhan. Model suara, ONNX Runtime, dan pustaka JSON dicocokkan dengan sidik jari SHA-256 sebelum dipakai. whisper.cpp dibangun dari tag resminya. Tidak ada yang dijalankan dengan `sudo`.
 
+AppImage dibuat oleh `appimage.sh` dari kode yang sama, dan setiap unduhannya juga dikunci. GitHub menampilkan sidik jari SHA-256 filenya di [halaman rilis](https://github.com/Raditt10/nochi/releases/latest), yang bisa kamu cocokkan dengan `sha256sum Nochi-x86_64.AppImage`.
+
 ## Melaporkan celah keamanan
 
 Jangan lewat issue publik. Caranya ada di [SECURITY.md](../../SECURITY.md).

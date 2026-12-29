@@ -101,4 +101,4 @@ Di desktop lain, nyalakan Nochi dari menu aplikasi. Untuk mematikannya, klik kan
 | `./nochi ask "buka browser"` | Mengirim perintah lewat teks, tanpa mikrofon. |
 | `./nochi state` | Keadaan Nochi sekarang dalam bentuk JSON. |
 
-Jalankan dari folder Nochi. Di caelestia, ganti `./nochi` dengan `caelestia shell nochi`, atau `qs -c caelestia ipc call nochi` kalau caelestia CLI tidak ada.
+Jalankan dari folder Nochi. Dengan AppImage, ganti `./nochi` dengan alamat filenya, misalnya `~/Nochi-x86_64.AppImage talk`. Di caelestia, ganti `./nochi` dengan `caelestia shell nochi`, atau `qs -c caelestia ipc call nochi` kalau caelestia CLI tidak ada.

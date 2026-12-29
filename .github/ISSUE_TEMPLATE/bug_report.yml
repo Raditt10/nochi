@@ -26,13 +26,13 @@ body:
     id: log
     attributes:
       label: Log yang relevan
-      description: Dari `qs -p ~/nochi log`, atau `caelestia shell -l` di caelestia. Hapus dulu API key dan hal pribadi.
+      description: Dari `qs -p ~/nochi log`, AppImage yang dijalankan di terminal, atau `caelestia shell -l` di caelestia. Hapus dulu API key dan hal pribadi.
       render: text
   - type: input
     id: versi
     attributes:
       label: Versi Nochi
-      description: Keluaran `git describe --tags` di folder Nochi.
+      description: Keluaran `git describe --tags` di folder Nochi, atau rilis tempat kamu mengunduh AppImage-nya.
       placeholder: v1.2.0
     validations:
       required: true

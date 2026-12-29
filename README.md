@@ -47,6 +47,21 @@
 
 ## Memasang
 
+### Satu file, tinggal dibuka
+
+Quickshell, model suara, dan opencode sudah ada di dalamnya, jadi tidak ada yang perlu dipasang atau dibangun.
+
+1. Unduh **[Nochi-x86_64.AppImage](https://github.com/Raditt10/nochi/releases/latest/download/Nochi-x86_64.AppImage)** (sekitar 800 MB).
+2. Izinkan filenya dijalankan: klik kanan, **Properti**, lalu nyalakan izin menjalankannya sebagai program. Dari terminal: `chmod +x Nochi-x86_64.AppImage`.
+3. Klik dua kali. Nochi muncul di tengah atas layar, masuk ke menu aplikasi, dan berikutnya menyala sendiri saat kamu login.
+4. Klik gerigi di notch, pilih AI-mu, lalu tempel API key-nya. Untuk Claude, pasang [Claude Code](https://claude.com/product/claude-code) dan login di sana dulu.
+
+Untuk komputer Intel dan AMD 64-bit, dengan distro keluaran 2023 ke atas. Sudah dicoba di Ubuntu 24.04 dan 26.04, Debian 12 dan 13, Fedora 44, Arch, dan openSUSE Tumbleweed. Mau mencopotnya? Matikan Nochi, lalu hapus filenya. Pintasan keyboard, cara memperbarui, dan yang lain ada di [panduan](./docs/panduan/instalasi.md#appimage).
+
+Untuk [caelestia shell](https://github.com/caelestia-dots/shell), prosesor ARM, atau kalau kamu mau mengubah isinya, pasang dari kode sumber.
+
+### Dari kode sumber
+
 Yang dibutuhkan:
 
 - **Linux** dengan salah satu [desktop yang didukung](#desktop-yang-didukung) dan PipeWire.

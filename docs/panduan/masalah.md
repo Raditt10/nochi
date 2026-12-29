@@ -6,6 +6,9 @@ Cari pesannya di tabel, atau ikuti [langkah memeriksa](#memeriksa-sendiri) di ba
 
 | Pesan | Penyebab dan solusi |
 | :--- | :--- |
+| AppImage tidak terbuka saat diklik dua kali | [Izinkan dijalankan](instalasi.md#appimage) dulu. Kalau sudah, jalankan dari terminal dan baca pesannya. |
+| "Cannot mount AppImage" | FUSE belum ada. Pasang paket `fuse3`, atau [ekstrak filenya](instalasi.md#yang-dipakai-dari-komputermu). |
+| "version `GLIBC_2.34' not found" | Distromu lebih tua dari yang didukung AppImage. Pasang dari [kode sumber](instalasi.md#persyaratan). |
 | "belum ada …" | Program itu belum terpasang. Lihat [nama paketnya](instalasi.md#paket-yang-dibutuhkan). |
 | "belum ada Quickshell" | Pasang [Quickshell](instalasi.md#paket-yang-dibutuhkan) dulu. |
 | "salin dulu caelestia ke …" | caelestia belum ada di folder pribadimu. [Salin dulu](instalasi.md#1-siapkan-caelestia-di-folder-pribadimu). |
@@ -21,7 +24,7 @@ Cari pesannya di tabel, atau ikuti [langkah memeriksa](#memeriksa-sendiri) di ba
 
 | Gejala | Solusi |
 | :--- | :--- |
-| Tidak muncul sama sekali | Jalankan `./nochi` dari terminal dan baca pesannya. |
+| Tidak muncul sama sekali | Jalankan `./nochi`, atau file AppImage-nya, dari terminal dan baca pesannya. |
 | Tidak menyala saat login | Desktopmu tidak membaca `~/.config/autostart`. [Tambahkan sendiri perintahnya](instalasi.md#menyalakan). |
 | Sudutnya hitam di X11 | Nyalakan *compositor*, misalnya `picom`. Tanpa itu, X11 tidak mengenal transparan. |
 | Tidak muncul di caelestia | Muat ulang dengan `Ctrl+Super+Alt+R`. Kalau tetap tidak ada, periksa apakah Nochi dimatikan di quick toggles, lalu jalankan `./install.sh` lagi. |
@@ -37,6 +40,7 @@ Cari pesannya di tabel, atau ikuti [langkah memeriksa](#memeriksa-sendiri) di ba
 | :--- | :--- |
 | "Aku nggak dengar apa-apa" | Mikrofon dibisukan, atau masukan bawaannya salah. Lihat [menguji mikrofon](#menguji-mikrofon). |
 | "Aku nggak menangkap kata-katanya" | Ada suara, tapi bukan ucapan yang jelas. Bicara lebih dekat ke mikrofon. |
+| "Transkripsi gagal (kode 127)" di luar caelestia | Kesalahan di v1.1.0 dan v1.2.0. [Perbarui Nochi](instalasi.md#memperbarui-nochi). |
 | "Transkripsi gagal (kode …)" | `stt/whisper-cli` tidak bisa jalan. Hapus berkas itu, lalu jalankan `./install.sh`. |
 | Nama proyek sering salah dengar | Isi [folder proyekmu](pengaturan.md#berkas-pengaturan), supaya namanya jadi petunjuk ejaan. |
 | Berhenti merekam terlalu cepat | Perpanjang [waktu diamnya](kustomisasi.md#waktu-dan-batas). |
