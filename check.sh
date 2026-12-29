@@ -180,8 +180,8 @@ echo \$\$ > "$T/voice.pid"; cat > "$T/said"; exec sleep 60
 E2
 chmod +x "$T/.local/bin"/* "$T/tts/suara"
 # Without PipeWire it cannot open the real microphone. A background job ignores the signal that ends a recording, unless told not to.
-# The real Claude and opencode are left out of the PATH, a check must never cost anything.
-start() { rm -f "$T/pointer"; PATH="$T/.local/bin:/usr/local/bin:/usr/bin:/bin" PIPEWIRE_REMOTE=none env --default-signal=INT "$QS" -p "$T" -n >>"$T/log" 2>&1 & pid=$!; }
+# The real Claude and opencode are left out of the PATH, a check must never cost anything. Nor may it fill ~/.cache.
+start() { rm -f "$T/pointer"; PATH="$T/.local/bin:/usr/local/bin:/usr/bin:/bin" PIPEWIRE_REMOTE=none QML_DISABLE_DISK_CACHE=1 env --default-signal=INT "$QS" -p "$T" -n >>"$T/log" 2>&1 & pid=$!; }
 # Two only come up without a screen, and one when Arch has a newer Qt than the one its Quickshell was built with.
 quiet() { ! grep -E 'WARN|ERROR' "$T/log" | grep -vE 'pipewire|wl_display|[Gg]lobal_?[Ss]hortcut|built against Qt' || fail "warnings"; }
 
