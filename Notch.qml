@@ -268,7 +268,7 @@ Item {
         // One guess at a time (-bs 1) hears the same as five, faster and with less memory.
         // Names go in as a hint, so they are spelled right. Without --vad Whisper makes up a sentence for silence,
         // and what it hears goes straight to the AI.
-        command: ["sh", "-c", `exec "$1"/whisper-cli -m "$1"/ggml-large-v3-turbo-q5_0.bin -l id -nt -np -t 8 -bs 1 -bo 1 -ac "$4" -f "$2" \
+        command: ["sh", "-c", `exec "$1"/whisper-cli -m "$1"/ggml-large-v3-turbo-q4_k.bin -l id -nt -np -t 8 -bs 1 -bo 1 -ac "$4" -f "$2" \
             --vad -vm "$1"/ggml-silero-v6.2.0.bin -vsd 1000 -vp 300 --prompt "Perintah untuk Nochi, asisten komputer. $([ "$3" ] && echo "Proyek: $(ls "$3" | tr '\\n' ' ')")"`,
             "sh", `${root.here}stt`, root.wav, settings.projects, frames]
         environment: ({ VK_LOADER_LAYERS_DISABLE: "~implicit~" }) // MangoHud crashes programs without a window

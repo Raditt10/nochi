@@ -57,7 +57,7 @@ jobs:
             sway -c /dev/null & sleep 3
             export WAYLAND_DISPLAY=wayland-1 APPDIR=$PWD APPIMAGE="/tmp/Nochi (1).AppImage"
             sed -i "s#@NOCHI@/##" nochi.desktop # like appimage.sh
-            mkdir stt && ln -s /bin/true stt/whisper-cli # hears nothing
+            ln -s /bin/true stt/whisper-cli # hears nothing
             state() { for _ in $(seq 40); do ./nochi state | grep "$1" && return; sleep 0.5; done; ./nochi state; exit 1; }
             ./nochi & state idle
             ./nochi talk; state "menangkap kata"

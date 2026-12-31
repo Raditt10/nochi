@@ -22,7 +22,7 @@ dnf -q -y install epel-release dnf-plugins-core
 dnf config-manager --set-enabled crb
 dnf -q -y install --setopt=tsflags= gcc-toolset-14-gcc-c++ cmake ninja-build git patch jq python3-pip squashfs-tools pipewire-utils fontconfig glslc spirv-tools libxkbcommon-x11 \
     xcb-util-{cursor,image,keysyms,renderutil,wm} {cli11,glib2,jemalloc,libdrm,libxcb,libxkbcommon,mesa-libEGL,mesa-libGL,pipewire,spirv-headers,vulkan-loader,wayland}-devel
-pip3 -q install aqtinstall==3.3.0
+pip3 -q install aqtinstall==3.3.0 onnx
 export PATH=/opt/rh/gcc-toolset-14/root/usr/bin:$PATH LC_ALL=C.UTF-8
 rm -rf "$build"
 mkdir -p "$app"/{stt,tts,usr/{bin,lib,licenses}}
@@ -67,9 +67,28 @@ install jq-linux-amd64 "$app/usr/bin/jq"
 
 cd "$here"
 cp -R ./*.qml nochi nochi.svg nochi.desktop prompt.md fonts LICENSE LICENSES NOTICE install.sh "$app"
-cp -R --parents tts/src "$app"
+cp -R --parents tts/src stt/padat.cpp "$app"
 cp --parents stt/*.bin tts/{LICENSE,onnx/*,voice_styles/*} "$app" 2> /dev/null || true # the models, if they were downloaded before
 PATH=$app/usr/bin:$PATH "$app/install.sh" --mandiri > /dev/null # those that were not, and the voice
+say "Menyimpan model suara dengan angka 16-bit, yang dibuka lagi menjadi 32-bit saat dimuat"
+python3 - "$app"/tts/onnx/*.onnx <<'E2'
+import sys
+import numpy, onnx
+from onnx import TensorProto, helper, numpy_helper
+for file in sys.argv[1:]:
+    model = onnx.load(file)
+    casts = []
+    for weights in model.graph.initializer:
+        values = numpy_helper.to_array(weights)
+        if weights.data_type == TensorProto.FLOAT and values.size > 1024 and abs(values).max() < 65504:
+            name = weights.name
+            weights.CopyFrom(numpy_helper.from_array(values.astype(numpy.float16), name + "/16"))
+            casts.append(helper.make_node("Cast", [name + "/16"], [name], to=TensorProto.FLOAT))
+    nodes = casts + list(model.graph.node)
+    del model.graph.node[:]
+    model.graph.node.extend(nodes)
+    onnx.save(model, file)
+E2
 
 say "Menyatukan semuanya"
 cd "$build/$qt/gcc_64"
@@ -79,7 +98,7 @@ cp --parents plugins/{platforms/libq{wayland,xcb},platforminputcontexts/lib{comp
 libs=(/usr/lib64/{libgthread-2.0.so.0,libjemalloc.so.2,libwayland-{cursor.so.0,egl.so.1},libxkbcommon{,-x11}.so.0,libxcb-{cursor,glx,image,randr,render,render-util,shape,shm,xfixes}.so.0,libxcb-{keysyms,sync,util,xkb}.so.1,libxcb-icccm.so.4})
 cp "${libs[@]}" "$app/usr/lib/"
 cd "$app"
-rm -r install.sh tts/src fonts/subset.py
+rm -r install.sh tts/src stt/padat.cpp fonts/subset.py
 sed -i 's#@NOCHI@/nochi.svg#nochi#; s#@NOCHI@/##' nochi.desktop
 ln -s nochi AppRun
 ln -s nochi.svg .DirIcon
@@ -99,7 +118,7 @@ done
 
 cd "$build"
 fetch 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
-mksquashfs "$app" nochi.squashfs -root-owned -comp zstd -quiet -no-progress
+mksquashfs "$app" nochi.squashfs -root-owned -comp zstd -Xcompression-level 22 -b 1M -quiet -no-progress
 cat runtime-x86_64 nochi.squashfs > Nochi-x86_64.AppImage
 chmod +x Nochi-x86_64.AppImage
 chown --reference="$here" Nochi-x86_64.AppImage

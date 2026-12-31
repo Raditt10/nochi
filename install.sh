@@ -67,8 +67,10 @@ aarch64) arch=aarch64 sum=81a46251dd90da4122f4b9ceb4433f836fbc79ee1eddffca7c0903
 esac
 
 say "Memeriksa model suara (sekitar 690 MB, hanya diunduh sekali)"
+heard=$here/stt/ggml-large-v3-turbo-q4_k.bin # made below from the one that is downloaded
 while read -r checksum file; do
     case $file in
+    stt/ggml-large*) [ ! -e "$heard" ] || continue ;;&
     stt/ggml-large*) source=ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/${file#*/} ;;
     stt/*) source=ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/${file#*/} ;;
     tts/onnx/v*) source=csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/$(basename "$file" .onnx).int8.onnx ;; # the two large ones at a third of the size and half the memory, they sound the same
@@ -98,10 +100,11 @@ dd22b92740314321f8ae11c5e87f8dd60d060f15dd3a632b5adf77f471f77af2 tts/voice_style
 E2
 
 mkdir -p "$build"
+# the filter hides a harmless warning about the kind of tag
+source_of_whisper() { [ -d "$build/whisper" ] || git clone -q --depth 1 -b "$whisper" https://github.com/ggml-org/whisper.cpp "$build/whisper" 2> >(grep -v "is not a commit" >&2); }
 if [ ! -x "$here/stt/whisper-cli" ]; then
     say "Membangun whisper.cpp $whisper (beberapa menit)"
-    # the filter hides a harmless warning about the kind of tag
-    [ -d "$build/whisper" ] || git clone -q --depth 1 -b "$whisper" https://github.com/ggml-org/whisper.cpp "$build/whisper" 2> >(grep -v "is not a commit" >&2)
+    source_of_whisper
     configure() { rm -rf "$build/whisper/build"; cmake -S "$build/whisper" -B "$build/whisper/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF "$@" > "$build/whisper.log" 2>&1; }
     if configure -DGGML_VULKAN=ON; then
         echo "    memakai kartu grafis (Vulkan)"
@@ -112,6 +115,16 @@ if [ ! -x "$here/stt/whisper-cli" ]; then
     cmake --build "$build/whisper/build" --target whisper-cli -j "$(nproc)" >> "$build/whisper.log" 2>&1 || die "whisper.cpp gagal dibangun, lihat $build/whisper.log."
     install -s "$build/whisper/build/bin/whisper-cli" "$here/stt/whisper-cli"
 fi
+if [ ! -e "$heard" ]; then
+    say "Memadatkan model pendengaran (sekitar semenit)"
+    source_of_whisper
+    { cmake -S "$build/whisper" -B "$build/ggml" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF -DGGML_OPENMP=OFF &&
+        cmake --build "$build/ggml" --target ggml-base -j "$(nproc)" &&
+        c++ -std=c++17 -O2 -I "$build/whisper/ggml/include" "$here/stt/padat.cpp" "$build/ggml/ggml/src/libggml-base.a" -lpthread -lm -o "$build/padat"; } > "$build/padat.log" 2>&1 || die "alat pemadatnya gagal dibangun, lihat $build/padat.log."
+    "$build/padat" "$here/stt/ggml-large-v3-turbo-q5_0.bin" "$heard.part" || die "model pendengaran tidak bisa dipadatkan."
+    mv "$heard.part" "$heard"
+fi
+rm -f "$here/stt/ggml-large-v3-turbo-q5_0.bin"
 if [ ! "$here/tts/suara" -nt "$here/tts/src/suara.cpp" ]; then
     say "Membangun suara Nochi"
     fetch "$build/onnxruntime.tgz" "$sum" "https://github.com/microsoft/onnxruntime/releases/download/v$onnxruntime/onnxruntime-linux-$arch-$onnxruntime.tgz"

@@ -1,6 +1,7 @@
 # Downloaded or built by install.sh and appimage.sh
 /.build/
 /*.AppImage
-/stt/
+/stt/*
+!/stt/padat.cpp
 /tts/*
 !/tts/src/

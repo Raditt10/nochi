@@ -117,7 +117,7 @@ pw-play /tmp/tes.wav
 Kalau tidak terdengar apa-apa, pilih masukan yang benar di `pavucontrol` atau pengaturan suara desktopmu. Kalau terdengar, uji penyalinnya dari folder Nochi:
 
 ```bash
-stt/whisper-cli -m stt/ggml-large-v3-turbo-q5_0.bin -l id -nt -np -f /tmp/tes.wav
+stt/whisper-cli -m stt/ggml-large-v3-turbo-q4_k.bin -l id -nt -np -f /tmp/tes.wav
 ```
 
 ### Menguji suara
