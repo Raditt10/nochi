@@ -383,12 +383,13 @@ Item {
 
         required property string name
         required property string value
-        property string mark: "chevron_right"
+        property var on // for a switch: true or false
         signal clicked
 
         color: Qt.alpha(root.colours.m3onSurface, area.containsMouse ? 0.12 : 0.06)
-        Accessible.role: Accessible.Button
+        Accessible.role: on === undefined ? Accessible.Button : Accessible.CheckBox
         Accessible.name: `${name}: ${value}`
+        Accessible.checked: on === true
         Accessible.onPressAction: clicked()
 
         Label {
@@ -401,15 +402,38 @@ Item {
 
         Label {
             x: caption.x + caption.width + 14
-            width: parent.width - x - 36
+            width: parent.width - x - (choice.on === undefined ? 36 : 64)
             horizontalAlignment: Text.AlignRight
             text: choice.value
         }
 
         Icon {
             x: parent.width - 30
-            color: choice.mark === "toggle_on" ? root.colours.m3primary : root.colours.m3onSurfaceVariant
-            text: choice.mark
+            visible: choice.on === undefined
+            text: "chevron_right"
+        }
+
+        Rectangle {
+            x: parent.width - 54
+            y: 8
+            width: 44
+            height: 24
+            radius: 12
+            visible: choice.on !== undefined
+            color: choice.on ? root.colours.m3primary : Qt.alpha(root.colours.m3onSurface, 0.2)
+
+            Behavior on color { ColorAnimation { duration: 160 } }
+
+            Rectangle {
+                x: choice.on ? 23 : 3
+                y: 3
+                width: 18
+                height: 18
+                radius: 9
+                color: choice.on ? root.colours.m3onPrimary : root.colours.m3onSurfaceVariant
+
+                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            }
         }
 
         MouseArea {
@@ -584,7 +608,7 @@ Item {
             icon: "sign_language"
             name: "Tepuk dua kali"
             value: root.lesson || (root.clap ? "Nyala, mikrofon terbuka" : "Mati")
-            mark: root.lesson || root.clap ? "toggle_on" : "toggle_off"
+            on: root.lesson !== "" || root.clap > 0
             onClicked: {
                 root.lesson = root.lesson || root.clap ? "" : "Tepuk sekarang";
                 if (root.clap)
@@ -598,7 +622,7 @@ Item {
             Label {
                 x: 42
                 color: root.colours.m3onSurfaceVariant
-                text: "Warna"
+                text: "Warna tema"
             }
 
             Label {

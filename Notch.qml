@@ -78,21 +78,29 @@ Item {
         sounds.push({ level: level, at: now });
         while (sounds[0].at < now - 2500)
             sounds.shift();
-        if (level > Math.max(settings.clap, ...sounds.map(sound => sound.level)) / 4) // a key press is quieter than that
+        const loudest = Math.max(...sounds.map(sound => sound.level));
+        if (loudest > settings.clap / 4 && level > loudest / 4) // a key press is quieter than that
             hush.restart();
     }
 
-    // Two bangs that are over soon, one at least half as loud as the other, and nothing else that begins even a quarter as loud.
+    // Two bangs that are over soon, one at least a quarter as loud as the other, and nothing else that begins that loud.
     // The echo of a clap only gets quieter, a word lasts longer. Tells how loud they were.
     function clapped(now: real): real {
-        const loudest = Math.max(...sounds.map(sound => sound.level));
+        const floor = (settings.clap || Math.max(...sounds.map(sound => sound.level))) / 4;
+        const loud = sounds.filter(sound => sound.level > floor);
+        const since = loud.reduce((since, { at }, i) => at - loud[i - 1]?.at > 700 ? loud[i - 1].at : since, 0); // what came before a pause was another try
+        const burst = sounds.filter(sound => sound.at > since);
+        const loudest = Math.max(0, ...burst.map(sound => sound.level));
         const bangs = [];
-        sounds.forEach(({ level, at }, i) => {
-            const before = Math.min(sounds[i - 1]?.level, sounds[i - 2]?.level);
+        burst.forEach(({ level, at }, i) => {
+            const before = Math.min(burst[i - 1]?.level, burst[i - 2]?.level);
             if (level > loudest / 4 && (!bangs.length || level > before * 2 && at - bangs[bangs.length - 1].start > 150))
-                bangs.push({ start: at });
-            if (level > loudest / 2)
-                bangs[bangs.length - 1].end = sounds[i + 1]?.at ?? now;
+                bangs.push({ start: at, level: 0 });
+            const bang = bangs[bangs.length - 1];
+            if (bang)
+                bang.level = Math.max(bang.level, level);
+            if (level > bang?.level / 2) // of its own peak, the second clap is often quieter
+                bang.end = burst[i + 1]?.at ?? now;
         });
         return bangs.length === 2 && bangs[1].start - bangs[0].start < 800 && bangs.every(({ start, end }) => end - start < 180) ? loudest : 0;
     }
@@ -129,6 +137,45 @@ Item {
         } else if (was === "done") {
             answer = agent.session = ""; // until then, the next command is a follow-up
         }
+    }
+
+    // How loud the user is: a tenth of the time it is louder than this. A bark or a cough is over sooner.
+    function nearest(levels: var): real {
+        return levels.slice().sort((a, b) => b - a)[Math.floor(levels.length / 10)];
+    }
+
+    // Whisper writes down everybody it hears. So what is far quieter than the user becomes silence, except 0.2 s around their words.
+    function silenceOthers(): void {
+        tape.path = wav;
+        const recording = tape.data();
+        tape.path = "";
+        if (!recording.byteLength) // there is none
+            return;
+        const bytes = recording.slice(0); // a copy, or it sees no difference and saves nothing
+        const view = new DataView(bytes);
+        let start = 12;
+        while (start + 8 < bytes.byteLength && view.getUint32(start) !== 0x64617461) // "data"
+            start += 8 + view.getUint32(start + 4, true);
+        start += 8;
+        if (start >= bytes.byteLength)
+            return;
+        const samples = new Int16Array(bytes, start, (bytes.byteLength - start) >> 1);
+        const size = 320; // 20 ms
+        const levels = [];
+        for (let i = 0; i + size <= samples.length; i += size) {
+            let sum = 0;
+            for (let j = i; j < i + size; j++)
+                sum += samples[j] * samples[j];
+            levels.push(Math.sqrt(sum / size));
+        }
+        const near = nearest(levels) * 0.4;
+        levels.forEach((_, i) => {
+            if (!levels.slice(Math.max(0, i - 10), i + 11).some(level => level > near))
+                samples.fill(0, i * size, (i + 1) * size);
+        });
+        tape.path = wav;
+        tape.setData(bytes);
+        tape.path = "";
     }
 
     function deleteRecording(): void {
@@ -195,11 +242,21 @@ Item {
         onExited: {
             if (root.phase === "listen") {
                 root.phase = "transcribe";
+                root.silenceOthers();
                 whisper.running = true;
             } else {
                 root.deleteRecording();
             }
         }
+    }
+
+    FileView {
+        id: tape
+
+        preload: false
+        blockAllReads: true
+        blockWrites: true
+        printErrors: false
     }
 
     Process {
@@ -270,7 +327,7 @@ Item {
     Timer {
         id: hush // after something loud
 
-        interval: settings.lesson ? 900 : 400 // no complaint between two slow claps
+        interval: settings.lesson ? 900 : 300 // no complaint between two slow claps
         onTriggered: {
             const loudness = root.clapped(Date.now());
             if (settings.lesson)
@@ -295,17 +352,22 @@ Item {
     // Wave bars, and stopping by itself once the user goes quiet
     Timer {
         property int ticks
+        property var soFar
 
         interval: 60
         repeat: true
         running: root.phase === "listen"
-        onRunningChanged: ticks = 0
+        onRunningChanged: {
+            ticks = 0;
+            soFar = [];
+        }
         onTriggered: {
             ticks++;
             const peak = Math.max(0, ...mic.peaks);
             const level = peak ** 3;
             root.noise = Math.min(level, root.noise * 1.02 + 0.0002);
-            const voice = level > Math.max(0.01, root.noise * 3);
+            soFar.push(level);
+            const voice = level > Math.max(0.01, root.noise * 3, root.nearest(soFar) * 0.4); // somebody further away does not keep it listening
             root.voiced += voice ? 1 : 0;
             root.quiet = voice ? 0 : root.quiet + 1;
             root.levels = root.levels.slice(1).concat(Math.max(0, Math.min(1, (peak - 0.25) * 1.7)));

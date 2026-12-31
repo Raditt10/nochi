@@ -3,6 +3,7 @@
 # Runs a copy of the notch without a window, with a fake Claude and microphone: an answer, a follow-up sent at once,
 # a rejected login, silence (must not reach Claude), and a task whose command must stop when the shell restarts or crashes.
 # An answer is read aloud by a fake voice, numbers in words, and an error is not.
+# A voice far quieter than the nearest one is cut out of the recording.
 # At rest the eyes follow the pointer, which a fake Hyprland knows. Two claps start listening, but not in front of a locked screen.
 # Then feeds the shelf: five slots, only files and pictures, and the user's own files stay as they are.
 # At last it saves a Gemini key on the settings page and does the same with a fake opencode of both versions, which never stops by itself.
@@ -12,7 +13,7 @@ trap 'kill $pid 2>/dev/null; rm -rf "$T"' EXIT
 mkdir -p "$T/.local/bin"; cp "$here"/*.qml "$here/prompt.md" "$T"; mkdir "$T/tts"
 [ -x "$here/stt/whisper-cli" ] && ln -s "$here/stt" "$T" || { mkdir "$T/stt"; ln -s /bin/true "$T/stt/whisper-cli"; } # hears nothing either, for a copy without the models
 sed -i "s#Quickshell.env(\"HOME\")#\"$T\"#; s#string wav: .*#string wav: \"$T/nochi.wav\"#; s/name: \"nochi\"/name: \"nochi-check\"/
-    s/Mpris.players.values/[]/; s/interval: 400/interval: 100/; s/> 8000/> 1500/; s#path: Quickshell.env(\"HYPRLAND.*#path: \"$T/pointer\"#" "$T/Notch.qml"
+    s/Mpris.players.values/[]/; s/> 8000/> 1500/; s#path: Quickshell.env(\"HYPRLAND.*#path: \"$T/pointer\"#" "$T/Notch.qml"
 sed -i "s/interval: 60000/interval: 500/" "$T/Agent.qml"
 cat > "$T/shell.qml" <<E2 # loads it the way caelestia does, plus a shelf and a settings page to use without a mouse
 import QtQuick
@@ -47,6 +48,7 @@ ShellRoot {
             });
             return notch.item.clapped(now) > 0;
         }
+        function silenceOthers(): void { notch.item.silenceOthers(); }
         function look(pointer: string): string {
             root.pointer = pointer;
             const { look } = Array.from(notch.item.children).find(child => child.look);
@@ -233,8 +235,8 @@ ignores() { notch hear "$claps" > /dev/null; sleep .6; [[ $(call state) == *'"ph
 start; expect "loads" '"phase":"idle"'; wears "purple is the default" "#bfc1ff"
 looks "at rest it looks at the pointer" "-9999, 9999" "-1.0 1.0"; looks "wherever that goes" "9999, -9999" "1.0 -1.0" # far away, for a screen of any size
 claps="20:80 300:1 20:60 9:1"
-hears "two claps, also with an echo, over some noise, or in a quiet microphone" true "$claps" "20:99 20:55 60:45 60:35 60:28 90:12 20:80 40:41 60:30 9:20" "20:80 100:30 100:28 100:30 20:80 9:30" "172:80 200:1 172:60 9:1" "20:.08 300:.001 20:.06 9:.001"
-hears "not one or three, words, or two bangs that do not belong together" false "20:80 9:1" "20:80 300:1 20:80 300:1 20:80 9:1" "180:80 200:1 180:80 9:1" "20:80 900:1 20:80 9:1" "20:80 300:1 20:35 9:1"
+hears "two claps, also with an echo, over some noise, in a quiet microphone, one much quieter, or after a try that failed" true "$claps" "20:99 20:55 60:45 60:35 60:28 90:12 20:80 40:41 60:30 9:20" "20:80 100:30 100:28 100:30 20:80 9:30" "172:80 200:1 172:60 9:1" "20:.08 300:.001 20:.06 9:.001" "20:80 300:1 20:35 9:1" "20:80 1000:1 $claps"
+hears "not one or three, words, or two bangs that do not belong together" false "20:80 9:1" "20:80 300:1 20:80 300:1 20:80 9:1" "180:80 200:1 180:80 9:1" "20:80 900:1 20:80 9:1" "20:80 300:1 20:15 9:1"
 ignores "unless that is switched on"
 learns() { [ "$2" ] && notch hear "$2" > /dev/null; for _ in {1..20}; do [[ $(notch lesson) == "$3" ]] && echo "ok: $1" && return; sleep .1; done; notch lesson; fail "$1"; }
 notch clap; learns "it wants to hear the user's own claps first" "" "Tepuk sekarang, microphone open"
@@ -254,6 +256,9 @@ says "reads an answer aloud, the way one says it" "Port lima ribu seratus tujuh 
 rm "$T/said"; call ask reject; expect "rejected login" 'claude /login'
 [[ ! -e $T/said ]] && ! kill -0 "$(cat "$T/voice.pid")" 2>/dev/null && echo "ok: a new command silences it, and an error is not read aloud" || fail "voice"
 call talk; for _ in {1..30}; do [[ -s $T/nochi.wav ]] && break; sleep .1; done; sleep .3; call talk; expect "silence is not sent" '"answer":"Aku nggak menangkap'
+ffmpeg -v error -f lavfi -i "sine=r=16000:d=2,volume='if(lt(t,1),1,0.12)':eval=frame" "$T/nochi.wav"; notch silenceOthers
+loud() { ffmpeg -v error -ss "$1" -t 0.5 -i "$T/nochi.wav" -f s16le - | tr -d '\0' | wc -c; }
+(( $(loud 0) > 9000 && $(loud 1.4) == 0 )) && echo "ok: somebody further away is left out of the recording" || { loud 0; loud 1.4; fail "silencing others"; }
 for f in a b c d e; do echo $f > "$T/100% $f"; done; url="file://$T/100%25%20"; picture='application/octet-stream;name='
 belly feed https://x.org text/plain; belly feed "file://$T/belly/../Notch.qml" ""; belly feed "${url}a ${url}a" ""; holds "a file is kept once, a link or a detour is not" "100% a||||"
 belly feed https://x.org "$picture\"../run.sh\""; belly feed https://x.org "$picture\"../../cat.png\""; holds "a picture gets a safe name, a script is refused" "100% a|cat.png|||"

@@ -2,6 +2,13 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Diubah
+- Nochi hanya menyalin suara yang dekat. Orang lain atau televisi di belakang yang jelas lebih pelan dari suaramu dibuang dari rekaman, dan tidak lagi membuat Nochi terus merekam.
+- Dua tepukan lebih mudah dikenali: tepukan kedua boleh jauh lebih pelan, dan percobaan yang gagal bisa langsung diulang. Notch juga terbuka 0,1 detik lebih cepat.
+- Sakelar "Tepuk dua kali" di pengaturan lebih besar, dan "Warna" menjadi "Warna tema".
+
 ## [1.3.0] - 2026-12-29
 
 Nochi sekarang cukup satu file yang tinggal diklik dua kali, bisa dipanggil dengan tepuk tangan, dan matanya mengikuti kursor.

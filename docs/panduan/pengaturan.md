@@ -2,9 +2,9 @@
 
 Klik ikon gerigi di sebelah mikrofon untuk membuka halaman pengaturan.
 
-<img src="gambar/pengaturan.webp" alt="Halaman pengaturan: pilihan layanan, API key, model, izin, suara, tepuk dua kali, dan warna" width="620">
+<img src="gambar/pengaturan.webp" alt="Halaman pengaturan: pilihan layanan, API key, model, izin, suara, tepuk dua kali, dan warna tema" width="620">
 
-Perubahan baru berlaku setelah kamu klik ✓. Nochi lalu menyapa lewat model yang kamu pilih, jadi kunci, model, atau koneksi yang salah langsung ketahuan. Klik ✕ untuk keluar tanpa menyimpan. Hanya [tepuk dua kali](#tepuk-dua-kali) dan [warna](#warna) yang langsung berlaku tanpa ✓.
+Perubahan baru berlaku setelah kamu klik ✓. Nochi lalu menyapa lewat model yang kamu pilih, jadi kunci, model, atau koneksi yang salah langsung ketahuan. Klik ✕ untuk keluar tanpa menyimpan. Hanya [tepuk dua kali](#tepuk-dua-kali) dan [warna tema](#warna-tema) yang langsung berlaku tanpa ✓.
 
 ## Layanan AI
 
@@ -100,20 +100,20 @@ Volumenya mengikuti volume komputer. Tinggi dan kecepatannya bisa diubah di [Kus
 
 Kalau menyala, kamu bisa [memanggil Nochi dengan dua tepukan](penggunaan.md#memanggil-dengan-tepukan). Mikrofon dan ruangan tiap orang berbeda, jadi Nochi belajar dulu dari tepukanmu:
 
-1. Klik barisnya. Tulisannya menjadi **Tepuk sekarang**.
-2. Tepuk dua kali dari tempat dudukmu, sama keras, dengan jarak seperti mengetuk pintu.
+1. Klik barisnya. Sakelarnya bergeser, dan tulisannya menjadi **Tepuk sekarang**.
+2. Tepuk dua kali dari tempat dudukmu, kira-kira sama keras, dengan jarak seperti mengetuk pintu.
 3. Setelah tulisannya menjadi **Nyala, mikrofon terbuka**, tutup pengaturannya. Sekarang dua tepukan memanggil Nochi.
 
 | Tulisan | Artinya |
 | :--- | :--- |
-| **Belum pas, tepuk lagi** | Nochi mendengar sesuatu, tapi bukan dua tepukan yang mirip. Langsung tepuk lagi, tanpa mengklik apa pun. |
+| **Belum pas, tepuk lagi** | Nochi mendengar sesuatu, tapi bukan dua tepukan. Langsung tepuk lagi, tanpa mengklik apa pun. |
 | Tetap **Tepuk sekarang** | Mikrofon tidak menangkap apa-apa. [Uji mikrofonnya](masalah.md#menguji-mikrofon). |
 
 Klik barisnya lagi untuk mematikan. Setelah ganti mikrofon atau pindah ruangan, matikan lalu nyalakan lagi, supaya Nochi belajar ulang. Semuanya tersimpan saat itu juga, tanpa ✓.
 
 Bawaannya mati, karena mikrofon harus tetap terbuka selama Nochi menunggu. Yang diukur hanya kerasnya suara. Baca [Keamanan dan privasi](keamanan.md#tepuk-dua-kali) sebelum menyalakannya.
 
-## Warna
+## Warna tema
 
 <img src="gambar/warna.webp" alt="Nochi sedang mendengarkan dalam empat warna: ungu, biru, pink, dan kuning" width="620">
 

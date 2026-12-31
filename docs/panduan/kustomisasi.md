@@ -40,7 +40,7 @@ Wajahnya digambar dengan kode di `Face.qml`, tanpa gambar.
 
 ## Warna
 
-Pilihan di [pengaturan](pengaturan.md#warna) berasal dari `accents` di `Settings.qml`. Untuk menambah warna, tulis satu baris lagi:
+Pilihan di [pengaturan](pengaturan.md#warna-tema) berasal dari `accents` di `Settings.qml`. Untuk menambah warna, tulis satu baris lagi:
 
 ```qml
 { id: "green", name: "Hijau", pale: "#94d9a0", second: "#d3e58c", deep: "#143d22" }
@@ -71,6 +71,8 @@ Misalnya, tambahkan `"docker system prune*"` supaya AI tidak bisa membersihkan D
 | Diam sebelum ucapan dianggap selesai | 2 detik | `2000 / interval` di `Notch.qml` |
 | Menunggu suara pertama | 8 detik | `8000 / interval` di `Notch.qml` |
 | Rekaman paling lama | 2 menit | `120000 / interval` di `Notch.qml` |
+| Suara jauh yang diabaikan | Lebih pelan dari 40% kerasnya suaramu (8 dB) | `nearest(…) * 0.4` di dua tempat, `Notch.qml` |
+| Menunggu tepukan ketiga | 0,3 detik | `900 : 300` di `Notch.qml` |
 | Tepukan paling pelan yang dikenali | Seperempat dari tepukan yang [kamu ajarkan](pengaturan.md#tepuk-dua-kali) | `/ 4` di `hear()`, `Notch.qml` |
 | Lama satu tepukan beserta gemanya | 0,18 detik | `< 180` di `Notch.qml` |
 | Jarak antara dua tepukan | 0,15 sampai 0,8 detik | `> 150` dan `< 800` di `Notch.qml` |

@@ -32,7 +32,8 @@ Hanya kotak Claude Code dan opencode yang berhubungan dengan internet. Sisanya b
 ## Mendengar
 
 - Suara direkam 16 kHz mono oleh `pw-record` dari masukan bawaan PipeWire.
-- Akhir ucapan ditentukan dari kerasnya suara dibanding bising ruangan, yang diukur terus selama merekam. Diam dua detik berarti selesai.
+- Akhir ucapan ditentukan dari kerasnya suara dibanding bising ruangan dan dibanding suaramu sendiri, yang diukur terus selama merekam. Diam dua detik berarti selesai, juga kalau orang lain di belakang masih mengobrol.
+- Sebelum disalin, `silenceOthers()` di `Notch.qml` membuang suara yang jauh: semua yang lebih pelan dari 40% kerasnya suaramu menjadi hening, kecuali 0,2 detik di sekitar kata-katamu. Yang dipakai sebagai ukuran adalah sepersepuluh bagian rekaman yang paling keras, jadi satu batuk atau gonggongan tidak mengacaukannya. Pada 18 rekaman FLEURS yang dicampur orang lain, kata yang salah turun dari 16,5% menjadi 4,8% kalau orang itu 18 dB lebih pelan, dan dari 17,2% menjadi 6,2% kalau 15 dB. Pada 12 dB bedanya tinggal sedikit, dan orang yang sekeras kamu tetap ikut tersalin. Batas yang lebih ketat membuang lebih banyak, tapi juga kata yang kamu ucapkan pelan.
 - Penyalinnya whisper.cpp dengan model `large-v3-turbo` yang dipadatkan (q5_0). Model kecil kedua, Silero VAD, membuang bagian yang hening. Tanpa itu, Whisper suka mengarang kalimat dari keheningan.
 - Model sebesar itu (547 MB) dipilih demi ketelitian, karena Nochi langsung mengerjakan apa yang didengarnya. Pada 30 rekaman orang Indonesia dari [FLEURS](https://huggingface.co/datasets/google/fleurs), kata yang salah disalin 7,9%, sedangkan dengan model `small` (181 MB) 15,9%. Memadatkan `large-v3-turbo` lebih jauh lagi juga menambah kesalahannya.
 - Whisper selalu mendengarkan 30 detik penuh. Nochi memendekkannya sesuai panjang rekaman, jadi perintah pendek selesai kira-kira dua kali lebih cepat.
@@ -40,14 +41,14 @@ Hanya kotak Claude Code dan opencode yang berhubungan dengan internet. Sisanya b
 
 ### Mengenali tepukan
 
-Kalau [Tepuk dua kali](pengaturan.md#tepuk-dua-kali) menyala, `hear()` di `Notch.qml` mencatat kerasnya suara dari mikrofon selama Nochi menunggu, 25 sampai 50 kali per detik. Volume mikrofon tidak ikut dihitung, karena aplikasi rapat sering mengubahnya sendiri. Setelah ada bunyi yang keras, Nochi menunggu 0,4 detik tanpa bunyi keras lain, lalu `clapped()` memeriksa 2,5 detik terakhir. Itu dianggap panggilan kalau:
+Kalau [Tepuk dua kali](pengaturan.md#tepuk-dua-kali) menyala, `hear()` di `Notch.qml` mencatat kerasnya suara dari mikrofon selama Nochi menunggu, 25 sampai 50 kali per detik. Volume mikrofon tidak ikut dihitung, karena aplikasi rapat sering mengubahnya sendiri. Setelah ada bunyi yang keras, Nochi menunggu 0,3 detik tanpa bunyi keras lain, lalu `clapped()` memeriksa rangkaian bunyi yang terakhir. Bunyi sebelum jeda 0,7 detik dianggap percobaan lain, jadi tepukan yang gagal bisa langsung diulang. Itu dianggap panggilan kalau:
 
 - ada tepat dua bunyi, berjarak 0,15 sampai 0,8 detik,
-- yang lebih pelan paling tidak separuh kerasnya yang lain,
+- yang lebih pelan paling tidak seperempat kerasnya yang lain,
 - selain keduanya, tidak ada bunyi baru yang mencapai seperempat kerasnya. Gema tidak dianggap bunyi baru, karena gema hanya mereda,
-- masing-masing turun ke separuh kerasnya dalam 0,18 detik. Tepukan habis dalam sekejap, sedangkan kata yang diucapkan lebih panjang.
+- masing-masing turun ke separuh puncaknya sendiri dalam 0,18 detik. Tepukan habis dalam sekejap, sedangkan kata yang diucapkan lebih panjang.
 
-Seberapa keras itu "keras" diukur dari tepukanmu sendiri. Saat fiturnya dinyalakan, Nochi mendengarkan dua tepukan dengan aturan yang sama, lalu menyimpan kerasnya. Sesudah itu, bunyi yang lebih pelan dari seperempatnya diabaikan. Jadi mikrofon yang pelan pun bisa dipakai tanpa menyetel angka.
+Seberapa keras itu "keras" diukur dari tepukanmu sendiri. Saat fiturnya dinyalakan, Nochi mendengarkan dua tepukan dengan aturan yang sama, lalu menyimpan kerasnya. Sesudah itu, bunyi baru diperiksa kalau salah satunya mencapai seperempat dari itu. Jadi mikrofon yang pelan pun bisa dipakai tanpa menyetel angka.
 
 Karena itu obrolan, musik, dan ketikan tidak memanggil Nochi. Yang masih bisa mengecohnya adalah dua bunyi pendek yang sekeras tepukan, misalnya ketukan di meja dekat mikrofon.
 
@@ -163,4 +164,5 @@ Kode Nochi sendiri tidak masuk ke caelestia. `Wrapper.qml` memuatnya lewat alama
 - slot tidak pernah mengubah file asli,
 - matanya mengikuti kursor,
 - dua tepukan memanggil Nochi setelah diajarkan, sedangkan ucapan, bunyi yang jauh lebih pelan, dan tepukan di depan layar yang terkunci tidak,
+- suara yang jauh lebih pelan dibuang dari rekaman,
 - warna yang dipilih bertahan setelah Nochi dimuat ulang atau crash.

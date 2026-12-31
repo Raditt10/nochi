@@ -151,7 +151,7 @@ Klik ikon gerigi di sebelah mikrofon, lalu pilih **ungu** (bawaan), **biru**, **
 
 Klik ikon gerigi di sebelah mikrofon.
 
-<img src="./.github/pilih-ai.webp" alt="Kiri: halaman pengaturan berisi layanan, API key, model, izin, suara, tepuk dua kali, dan warna. Kanan: daftar model Gemini beserta harganya." width="100%" />
+<img src="./.github/pilih-ai.webp" alt="Kiri: halaman pengaturan berisi layanan, API key, model, izin, suara, tepuk dua kali, dan warna tema. Kanan: daftar model Gemini beserta harganya." width="100%" />
 
 | Layanan | Mesin | Tanpa API key |
 | :--- | :--- | :--- |
