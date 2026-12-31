@@ -47,6 +47,7 @@ Cari pesannya di tabel, atau ikuti [langkah memeriksa](#memeriksa-sendiri) di ba
 | Obrolan orang lain ikut tersalin | Mendekatlah ke mikrofon. Hanya suara yang jelas lebih pelan dari suaramu yang [dibuang](cara-kerja.md#mendengar). |
 | Kata yang kamu ucapkan pelan hilang | Bicara dengan keras yang sama sampai akhir kalimat. Kata yang jauh lebih pelan dianggap suara orang lain. |
 | Tepukanmu tidak dikenali | Matikan **Tepuk dua kali**, nyalakan lagi, lalu [ajarkan tepukanmu](pengaturan.md#tepuk-dua-kali) dari tempat dudukmu. Di ruangan yang bergema, tepuk lebih dekat ke mikrofon. |
+| "Kecilkan mikrofon, tepuk lagi" | Volume mikrofon terlalu tinggi. Turunkan di pengaturan suara, atau dengan `wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 40%`. |
 | Tulisannya tetap "Tepuk sekarang" | Mikrofon dibisukan, atau masukan bawaannya salah. Lihat [menguji mikrofon](#menguji-mikrofon). |
 | Nochi mendengarkan padahal tidak dipanggil | Ada dua bunyi pendek yang sekeras tepukan. [Ajarkan](pengaturan.md#tepuk-dua-kali) tepukan yang lebih keras, atau matikan **Tepuk dua kali**. |
 | Menyalin terasa lama | Bangun ulang [dengan Vulkan](instalasi.md#transkripsi-lebih-cepat-dengan-vulkan). |

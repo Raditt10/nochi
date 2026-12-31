@@ -107,7 +107,8 @@ Kalau menyala, kamu bisa [memanggil Nochi dengan dua tepukan](penggunaan.md#mema
 | Tulisan | Artinya |
 | :--- | :--- |
 | **Belum pas, tepuk lagi** | Nochi mendengar sesuatu, tapi bukan dua tepukan. Langsung tepuk lagi, tanpa mengklik apa pun. |
-| Tetap **Tepuk sekarang** | Mikrofon tidak menangkap apa-apa. [Uji mikrofonnya](masalah.md#menguji-mikrofon). |
+| **Kecilkan mikrofon, tepuk lagi** | Volume mikrofon terlalu tinggi, jadi tepukanmu terpotong. [Kecilkan](masalah.md#mendengar), lalu tepuk lagi. |
+| Tetap **Tepuk sekarang** | Mikrofon tidak menangkap apa-apa, atau ruangannya terus bising. [Uji mikrofonnya](masalah.md#menguji-mikrofon). |
 
 Klik barisnya lagi untuk mematikan. Setelah ganti mikrofon atau pindah ruangan, matikan lalu nyalakan lagi, supaya Nochi belajar ulang. Semuanya tersimpan saat itu juga, tanpa ✓.
 

@@ -241,7 +241,8 @@ ignores "unless that is switched on"
 learns() { [ "$2" ] && notch hear "$2" > /dev/null; for _ in {1..20}; do [[ $(notch lesson) == "$3" ]] && echo "ok: $1" && return; sleep .1; done; notch lesson; fail "$1"; }
 notch clap; learns "it wants to hear the user's own claps first" "" "Tepuk sekarang, microphone open"
 notch apply accent '"purple"'; learns "but not once the settings are closed" "" ", microphone closed"; notch clap
-learns "says when those were not two" "20:80 9:1" "Belum pas, tepuk lagi, microphone open"; learns "and learns how loud they are" "$claps" ", microphone closed"
+learns "says when those were not two" "20:80 9:1" "Belum pas, tepuk lagi, microphone open"
+learns "or that the microphone is set too loud" "40:99 40:99 40:99 40:99 40:99 200:1 40:99 40:99 40:99 40:99 40:99 9:1" "Kecilkan mikrofon, tepuk lagi, microphone open"; learns "and learns how loud they are" "$claps" ", microphone closed"
 [[ $(jq .clap "$T/.config/nochi/settings.json") == 0.8 ]] && echo "ok: which survives a restart" || { cat "$T/.config/nochi/settings.json"; fail "loudness of the claps"; }
 notch apply accent '"purple"'; learns "from then on it waits for them" "" ", microphone open"; claps="20:18 300:1 20:15 9:1" ignores "when they are far quieter than that, like keys"
 claps="20:80 9:1" ignores "when it is only one"

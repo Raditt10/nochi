@@ -330,8 +330,9 @@ Item {
         interval: settings.lesson ? 900 : 300 // no complaint between two slow claps
         onTriggered: {
             const loudness = root.clapped(Date.now());
+            const loudest = Math.max(...sounds.map(sound => sound.level));
             if (settings.lesson)
-                settings.learn(loudness);
+                settings.learn(loudness, sounds.filter(sound => sound.level > loudest * 0.999).length > 4); // the same peak again and again is the limit of the microphone
             else
                 unlocked.running = root.attentive && loudness > 0;
         }

@@ -180,8 +180,8 @@ Item {
         applied = true;
     }
 
-    function learn(loudness: real): void {
-        lesson = loudness ? "" : "Belum pas, tepuk lagi";
+    function learn(loudness: real, cutOff: bool): void {
+        lesson = loudness ? "" : cutOff ? "Kecilkan mikrofon, tepuk lagi" : "Belum pas, tepuk lagi";
         if (loudness)
             apply("clap", loudness);
     }
