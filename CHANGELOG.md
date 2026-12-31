@@ -2,7 +2,7 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
-## [1.4.0] - belum dirilis
+## [1.4.0] - 2026-12-31
 
 Nochi lebih ringan, hanya menuruti suara yang dekat, dan lebih cepat mengenali tepukan. Tidak ada fitur yang dikurangi.
 
@@ -83,6 +83,7 @@ Rilis publik pertama, untuk caelestia shell v2.6.0.
 - `install.sh` yang mencocokkan sidik jari setiap unduhan dan aman dijalankan berulang kali, serta `uninstall.sh` yang mengembalikan caelestia seperti semula.
 - Panduan lengkap berbahasa Indonesia di `docs/panduan/`.
 
+[1.4.0]: https://github.com/Raditt10/nochi/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Raditt10/nochi/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Raditt10/nochi/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Raditt10/nochi/releases/tag/v1.1.0

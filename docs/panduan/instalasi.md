@@ -9,7 +9,7 @@ Ada dua cara memasang Nochi:
 
 ## AppImage
 
-1. **Unduh** [Nochi-x86_64.AppImage](https://github.com/Raditt10/nochi/releases/latest/download/Nochi-x86_64.AppImage), [sekitar 800 MB](cara-kerja.md#isi-appimage). Simpan di tempat yang tetap, misalnya folder pribadimu.
+1. **Unduh** [Nochi-x86_64.AppImage](https://github.com/Raditt10/nochi/releases/latest/download/Nochi-x86_64.AppImage), [sekitar 660 MB](cara-kerja.md#isi-appimage). Simpan di tempat yang tetap, misalnya folder pribadimu.
 2. **Izinkan dijalankan.** Klik kanan filenya, buka **Properties**, lalu nyalakan **Executable as Program** di GNOME, atau **Allow executing file as program** di tab **Permissions** pada desktop lain. Dari terminal:
 
    ```bash

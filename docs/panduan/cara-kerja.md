@@ -104,15 +104,15 @@ Isi notch, `Notch.qml`, tidak tahu di desktop mana ia berada. Yang menempatkanny
 
 ## Isi AppImage
 
-AppImage adalah satu file berisi folder yang dibuka langsung di tempatnya, tanpa diekstrak. Di dalamnya ada berkas Nochi yang sama, ditambah semua yang biasanya disiapkan sendiri. Itu yang membuatnya sekitar 800 MB:
+AppImage adalah satu file berisi folder yang dibuka langsung di tempatnya, tanpa diekstrak. Di dalamnya ada berkas Nochi yang sama, ditambah semua yang biasanya disiapkan sendiri. Itu yang membuatnya sekitar 660 MB:
 
 | Isi | Ukuran di dalam file |
 | :--- | ---: |
-| Model pendengaran: Whisper `large-v3-turbo` dan Silero VAD | 503 MB |
-| Model suara Nochi: Supertonic 3 | 118 MB |
-| opencode, untuk ChatGPT, Gemini, dan layanan lain | 117 MB |
-| Quickshell dan Qt, hanya bagian yang dipakai Nochi, serta `jq` dan `ffmpeg` kecil yang hanya bisa membaca gambar | 35 MB |
-| Mesin pendengaran dan suara: whisper.cpp dan ONNX Runtime | 27 MB |
+| Model pendengaran: Whisper `large-v3-turbo` dan Silero VAD | 407 MB |
+| Model suara Nochi: Supertonic 3 | 93 MB |
+| opencode, untuk ChatGPT, Gemini, dan layanan lain | 109 MB |
+| Quickshell dan Qt, hanya bagian yang dipakai Nochi, serta `jq` dan `ffmpeg` kecil yang hanya bisa membaca gambar | 31 MB |
+| Mesin pendengaran dan suara: whisper.cpp dan ONNX Runtime | 23 MB |
 | Nochi: wajah, notch, dan pengaturan | 0,2 MB |
 
 whisper.cpp dibawa dalam varian untuk tiap generasi prosesor dan satu untuk Vulkan, lalu yang cocok dipilih saat berjalan. Kalau komputermu sudah punya opencode, `jq`, atau `ffmpeg`, yang dipakai milikmu.
