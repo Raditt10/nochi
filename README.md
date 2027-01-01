@@ -25,6 +25,8 @@
 
 **Nochi** adalah asisten suara yang tinggal di notch desktop Linux. Kamu klik, bicara, lalu AI pilihanmu langsung mengerjakannya di komputermu: membuka aplikasi, menjalankan proyek, merapikan file, sampai mencari di web. Begitu selesai, Nochi membacakan hasilnya.
 
+**Nochi tidak terikat pada satu AI.** Claude berjalan lewat Claude Code. ChatGPT, Gemini, OpenRouter, lebih dari 300 layanan lain, dan model di komputermu sendiri berjalan lewat opencode. Cukup salah satunya, dan [pilihannya](#memilih-ai) bisa diganti kapan saja.
+
 <img src="./.github/demo.webp" alt="Mata Nochi mengikuti kursor, lalu Nochi diklik, mendengarkan perintah, menyalinnya, mengerjakan langkah demi langkah, lalu membacakan jawabannya" width="100%" />
 
 ## Fitur
@@ -145,11 +147,11 @@ Tarik file, folder, atau gambar dari browser ke notch. Slotnya lima. Nochi hanya
 
 <img src="./docs/panduan/gambar/warna.webp" alt="Nochi sedang mendengarkan dalam empat warna: ungu, biru, pink, dan kuning" width="100%" />
 
-Klik ikon gerigi di sebelah mikrofon, lalu pilih **ungu** (bawaan), **biru**, **pink**, atau **kuning** di baris **Warna**. Nochi langsung berganti warna dan mengingatnya, jadi setelah komputer dinyalakan ulang pun tetap sama.
+Klik ikon gerigi di sebelah mikrofon, lalu pilih **ungu** (bawaan), **biru**, **pink**, atau **kuning** di baris **Warna tema**. Nochi langsung berganti warna dan mengingatnya, jadi setelah komputer dinyalakan ulang pun tetap sama.
 
 ## Memilih AI
 
-Klik ikon gerigi di sebelah mikrofon.
+Klik ikon gerigi di sebelah mikrofon, lalu pilih layanan dan modelnya. Model, izin, dan API key diingat untuk tiap layanan, jadi kamu bisa berganti AI tanpa mengisi ulang.
 
 <img src="./.github/pilih-ai.webp" alt="Kiri: halaman pengaturan berisi layanan, API key, model, izin, suara, tepuk dua kali, dan warna tema. Kanan: daftar model Gemini beserta harganya." width="100%" />
 
@@ -157,7 +159,10 @@ Klik ikon gerigi di sebelah mikrofon.
 | :--- | :--- | :--- |
 | Claude | [Claude Code](https://claude.com/product/claude-code) | Memakai login Claude Code. |
 | ChatGPT | [opencode](https://opencode.ai) | Jalankan `opencode auth login`, lalu masuk dengan akun ChatGPT Plus atau Pro. |
-| Gemini, OpenRouter, dan lainnya | [opencode](https://opencode.ai) | Memakai login opencode kalau ada. |
+| Gemini, OpenRouter, dan 300+ layanan lain | [opencode](https://opencode.ai) | Memakai login opencode kalau ada. |
+| Model di komputermu, misalnya lewat Ollama | [opencode](https://opencode.ai) | Tidak perlu kunci, tapi [daftarkan dulu](./docs/panduan/pengaturan.md#model-di-komputer-sendiri) di opencode. |
+
+Pilih model yang mendukung *tool calling*. Tanpa itu, AI hanya bisa menjawab dan tidak bisa mengerjakan apa pun di komputermu.
 
 Tombol ✓ menyimpan, lalu Nochi menyapa lewat model yang kamu pilih. Jadi kunci, model, atau koneksi yang salah langsung ketahuan. API key disimpan di `~/.config/nochi/keys` dan hanya bisa dibaca akunmu.
 
