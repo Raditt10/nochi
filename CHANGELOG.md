@@ -2,7 +2,7 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
-## [1.4.0] - 2026-12-31
+## [1.4.0] - 2027-01-01
 
 Nochi lebih ringan, hanya menuruti suara yang dekat, dan tidak lagi salah mengira ketikan sebagai tepukan. Tidak ada fitur yang dikurangi.
 
