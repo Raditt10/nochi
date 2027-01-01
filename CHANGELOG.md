@@ -4,7 +4,7 @@ Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](htt
 
 ## [1.4.0] - 2026-12-31
 
-Nochi lebih ringan, hanya menuruti suara yang dekat, dan lebih cepat mengenali tepukan. Tidak ada fitur yang dikurangi.
+Nochi lebih ringan, hanya menuruti suara yang dekat, dan tidak lagi salah mengira ketikan sebagai tepukan. Tidak ada fitur yang dikurangi.
 
 ### Ditambahkan
 - Hanya suara yang dekat yang disalin. Orang lain atau televisi di belakang yang jelas lebih pelan dari suaramu dibuang dari rekaman, dan tidak lagi membuat Nochi terus merekam.
@@ -13,11 +13,12 @@ Nochi lebih ringan, hanya menuruti suara yang dekat, dan lebih cepat mengenali t
 ### Diubah
 - AppImage mengecil dari 800 MB menjadi 660 MB. Model pendengaran sekarang memakai 4 bit per bobot (sebelumnya 5), dan bobot model suara disimpan dengan 16 bit. Pada 201 rekaman uji, ketelitiannya tidak berkurang.
 - Pemasangan dari kode sumber juga lebih kecil 95 MB. Kalau Nochi sudah terpasang, jalankan `git pull && ./install.sh`, lalu muat ulang Nochi. Model yang lama diganti dan dihapus.
-- Notch terbuka 0,1 detik lebih cepat setelah dua tepukan.
+- Aturan dua tepukan jauh lebih ketat. Keduanya harus kira-kira sama keras, minimal separuh dari tepukan yang kamu ajarkan, berjarak 0,25 sampai 0,6 detik, dan tanpa bunyi lain di sekitarnya. Notch terbuka 0,2 detik lebih lambat, karena Nochi menunggu lebih lama untuk memastikan tidak ada bunyi ketiga.
 - Sakelar "Tepuk dua kali" di pengaturan lebih besar, dan "Warna" menjadi "Warna tema".
 
 ### Diperbaiki
-- Dua tepukan yang tidak sama keras sekarang dikenali, dan percobaan yang gagal bisa langsung diulang.
+- Ketikan, klik mouse, ketukan, dan obrolan tidak lagi membuka Nochi. Tepukan juga diabaikan sampai satu detik setelah keyboard atau mouse dipakai.
+- Tepukan yang gagal bisa langsung diulang.
 
 ## [1.3.0] - 2026-12-29
 

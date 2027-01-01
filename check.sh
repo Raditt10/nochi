@@ -4,7 +4,8 @@
 # a rejected login, silence (must not reach Claude), and a task whose command must stop when the shell restarts or crashes.
 # An answer is read aloud by a fake voice, numbers in words, and an error is not.
 # A voice far quieter than the nearest one is cut out of the recording.
-# At rest the eyes follow the pointer, which a fake Hyprland knows. Two claps start listening, but not in front of a locked screen.
+# At rest the eyes follow the pointer, which a fake Hyprland knows. Two claps start listening, but not in front of a locked screen,
+# and recorded typing, clicks, knocks and talk do not.
 # Then feeds the shelf: five slots, only files and pictures, and the user's own files stay as they are.
 # At last it saves a Gemini key on the settings page and does the same with a fake opencode of both versions, which never stops by itself.
 # In between it changes its colour, which has to last and must not call the AI. The website is only looked through.
@@ -13,7 +14,7 @@ trap 'kill $pid 2>/dev/null; rm -rf "$T"' EXIT
 mkdir -p "$T/.local/bin"; cp "$here"/*.qml "$here/prompt.md" "$T"; mkdir "$T/tts"
 [ -x "$here/stt/whisper-cli" ] && ln -s "$here/stt" "$T" || { mkdir "$T/stt"; ln -s /bin/true "$T/stt/whisper-cli"; } # hears nothing either, for a copy without the models
 sed -i "s#Quickshell.env(\"HOME\")#\"$T\"#; s#string wav: .*#string wav: \"$T/nochi.wav\"#; s/name: \"nochi\"/name: \"nochi-check\"/
-    s/Mpris.players.values/[]/; s/> 8000/> 1500/; s#path: Quickshell.env(\"HYPRLAND.*#path: \"$T/pointer\"#" "$T/Notch.qml"
+    s/Mpris.players.values/[]/; s/> 8000/> 1500/; s/^        enabled: root.attentive$/        enabled: false/; s#path: Quickshell.env(\"HYPRLAND.*#path: \"$T/pointer\"#" "$T/Notch.qml"
 sed -i "s/interval: 60000/interval: 500/" "$T/Agent.qml"
 cat > "$T/shell.qml" <<E2 # loads it the way caelestia does, plus a shelf and a settings page to use without a mouse
 import QtQuick
@@ -48,6 +49,7 @@ ShellRoot {
             });
             return notch.item.clapped(now) > 0;
         }
+        function touch(busy: bool): void { notch.item.handsBusy = busy; } // the real keyboard and mouse are left out, somebody may be using them
         function silenceOthers(): void { notch.item.silenceOthers(); }
         function look(pointer: string): string {
             root.pointer = pointer;
@@ -231,12 +233,20 @@ looks() {
     notch look "$2"; fail "$1"
 }
 hears() { for sounds in "${@:3}"; do [[ $(notch hear "$sounds") == "$2" ]] || fail "$1: $sounds"; done; echo "ok: $1"; }
-ignores() { notch hear "$claps" > /dev/null; sleep .6; [[ $(call state) == *'"phase":"idle"'* ]] && echo "ok: claps do nothing $1" || fail "claps $1"; }
+ignores() { notch hear "$claps" > /dev/null; sleep 1; [[ $(call state) == *'"phase":"idle"'* ]] && echo "ok: claps do nothing $1" || fail "claps $1"; }
 start; expect "loads" '"phase":"idle"'; wears "purple is the default" "#bfc1ff"
 looks "at rest it looks at the pointer" "-9999, 9999" "-1.0 1.0"; looks "wherever that goes" "9999, -9999" "1.0 -1.0" # far away, for a screen of any size
 claps="20:80 300:1 20:60 9:1"
-hears "two claps, also with an echo, over some noise, in a quiet microphone, one much quieter, or after a try that failed" true "$claps" "20:99 20:55 60:45 60:35 60:28 90:12 20:80 40:41 60:30 9:20" "20:80 100:30 100:28 100:30 20:80 9:30" "172:80 200:1 172:60 9:1" "20:.08 300:.001 20:.06 9:.001" "20:80 300:1 20:35 9:1" "20:80 1000:1 $claps"
-hears "not one or three, words, or two bangs that do not belong together" false "20:80 9:1" "20:80 300:1 20:80 300:1 20:80 9:1" "180:80 200:1 180:80 9:1" "20:80 900:1 20:80 9:1" "20:80 300:1 20:15 9:1"
+hears "two claps, also with an echo, over some noise, in a quiet microphone, or after a try that failed" true "$claps" "20:99 20:55 60:45 60:35 60:28 90:12 20:80 40:41 60:30 9:20" "20:80 100:5 100:4 100:5 20:80 9:5" "172:80 200:1 172:60 9:1" "20:.08 300:.001 20:.06 9:.001" "20:80 1000:1 $claps"
+hears "not one or three, words, or two bangs that do not belong together" false "20:80 9:1" "20:80 300:1 20:80 300:1 20:80 9:1" "180:80 200:1 180:80 9:1" "20:80 200:1 20:80 9:1" "20:80 600:1 20:80 9:1" "20:80 300:1 20:35 9:1" "20:80 150:1 20:10 150:1 20:80 9:1"
+# How loud these were every 40 ms, out of recordings (ESC-50, FLEURS) that used to pass for claps
+hears "not typing, as loud as claps" false \
+    "160:2 40:19 40:4 80:2 40:29 120:2 40:20 40:4 40:20 40:11 80:2 40:24 40:8 40:2 40:19 40:9 40:2 40:8 40:18 40:2 40:15 40:15 40:20 40:2 40:7 40:12 120:2 40:8 40:80 40:12 40:2 40:55 40:9 80:2 40:22" \
+    "280:2 40:11 480:2 40:7 120:2 40:57 40:26 40:13 40:9 40:8 440:2 40:4 40:29 40:13 40:4 40:80" \
+    "40:44 40:53 40:73 40:10 40:80 40:17 120:5 40:19 40:16 200:5 40:6 40:16 920:5"
+hears "nor a mouse, a knock or talk" false "40:33 40:2 40:80 40:6 80:2 40:33 40:4 280:2 40:11 40:8 120:7 40:9 1000:4" "920:2 40:6 40:12 40:5 40:79 40:17 80:5 360:2 80:4 40:45 40:80 80:2" \
+    "40:36 40:65 40:12 40:9 40:8 40:4 40:80 80:15 40:13 80:7 1320:2" "40:2 40:67 40:35 40:8 40:9 40:2 40:4 40:80 40:28 40:8 40:9 40:4 1320:2" \
+    "40:7 40:38 40:44 40:80 40:64 40:34 40:16 40:78 40:71 40:77 40:43 40:10 40:5 1280:2" "40:23 40:16 40:38 40:59 40:26 40:17 40:35 40:49 40:80 40:55 40:36 40:19 1320:11"
 ignores "unless that is switched on"
 learns() { [ "$2" ] && notch hear "$2" > /dev/null; for _ in {1..20}; do [[ $(notch lesson) == "$3" ]] && echo "ok: $1" && return; sleep .1; done; notch lesson; fail "$1"; }
 notch clap; learns "it wants to hear the user's own claps first" "" "Tepuk sekarang, microphone open"
@@ -245,7 +255,8 @@ learns "says when those were not two" "20:80 9:1" "Belum pas, tepuk lagi, microp
 learns "or that the microphone is set too loud" "40:99 40:99 40:99 40:99 40:99 200:1 40:99 40:99 40:99 40:99 40:99 9:1" "Kecilkan mikrofon, tepuk lagi, microphone open"; learns "and learns how loud they are" "$claps" ", microphone closed"
 [[ $(jq .clap "$T/.config/nochi/settings.json") == 0.8 ]] && echo "ok: which survives a restart" || { cat "$T/.config/nochi/settings.json"; fail "loudness of the claps"; }
 notch apply accent '"purple"'; learns "from then on it waits for them" "" ", microphone open"; claps="20:18 300:1 20:15 9:1" ignores "when they are far quieter than that, like keys"
-claps="20:80 9:1" ignores "when it is only one"
+claps="20:38 300:1 20:38 9:1" ignores "or only half as loud"; claps="20:80 9:1" ignores "when it is only one"
+notch touch true; ignores "while the keyboard or mouse is in use"; notch touch false
 for sign in true yes; do echo $sign > "$T/locked"; ignores "while the screen is locked ($sign)"; done; rm "$T/locked"
 "$T/.local/bin/swaylock" & ignores "in front of another lock program"; kill $!; wait $! 2> /dev/null
 notch hear "$claps" > /dev/null; expect "two claps start listening" '"phase":"listen"'; expect "and nothing said is nothing to report" '"phase":"idle","status":"","answer":""'

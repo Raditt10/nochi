@@ -101,7 +101,7 @@ Volumenya mengikuti volume komputer. Tinggi dan kecepatannya bisa diubah di [Kus
 Kalau menyala, kamu bisa [memanggil Nochi dengan dua tepukan](penggunaan.md#memanggil-dengan-tepukan). Mikrofon dan ruangan tiap orang berbeda, jadi Nochi belajar dulu dari tepukanmu:
 
 1. Klik barisnya. Sakelarnya bergeser, dan tulisannya menjadi **Tepuk sekarang**.
-2. Tepuk dua kali dari tempat dudukmu, kira-kira sama keras, dengan jarak seperti mengetuk pintu.
+2. Lepaskan mouse, lalu tepuk dua kali dari tempat dudukmu, sama keras, dengan jarak seperti mengetuk pintu.
 3. Setelah tulisannya menjadi **Nyala, mikrofon terbuka**, tutup pengaturannya. Sekarang dua tepukan memanggil Nochi.
 
 | Tulisan | Artinya |

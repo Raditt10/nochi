@@ -41,16 +41,17 @@ Hanya kotak Claude Code dan opencode yang berhubungan dengan internet. Sisanya b
 
 ### Mengenali tepukan
 
-Kalau [Tepuk dua kali](pengaturan.md#tepuk-dua-kali) menyala, `hear()` di `Notch.qml` mencatat kerasnya suara dari mikrofon selama Nochi menunggu, 25 sampai 50 kali per detik. Volume mikrofon tidak ikut dihitung, karena aplikasi rapat sering mengubahnya sendiri. Setelah ada bunyi yang keras, Nochi menunggu 0,3 detik tanpa bunyi keras lain, lalu `clapped()` memeriksa rangkaian bunyi yang terakhir. Bunyi sebelum jeda 0,7 detik dianggap percobaan lain, jadi tepukan yang gagal bisa langsung diulang. Itu dianggap panggilan kalau:
+Kalau [Tepuk dua kali](pengaturan.md#tepuk-dua-kali) menyala, `hear()` di `Notch.qml` mencatat kerasnya suara dari mikrofon selama Nochi menunggu, 25 sampai 50 kali per detik. Volume mikrofon tidak ikut dihitung, karena aplikasi rapat sering mengubahnya sendiri. Setelah ada bunyi yang keras, Nochi menunggu 0,6 detik tanpa bunyi keras lain, lalu `clapped()` memeriksa rangkaian bunyi yang terakhir. Bunyi sebelum jeda 0,7 detik dianggap percobaan lain, jadi tepukan yang gagal bisa langsung diulang. Aturannya sengaja ketat, karena terpanggil sendiri lebih mengganggu daripada harus mengulang tepukan. Itu dianggap panggilan kalau:
 
-- ada tepat dua bunyi, berjarak 0,15 sampai 0,8 detik,
-- yang lebih pelan paling tidak seperempat kerasnya yang lain,
-- selain keduanya, tidak ada bunyi baru yang mencapai seperempat kerasnya. Gema tidak dianggap bunyi baru, karena gema hanya mereda,
-- masing-masing turun ke separuh puncaknya sendiri dalam 0,18 detik. Tepukan habis dalam sekejap, sedangkan kata yang diucapkan lebih panjang.
+- ada tepat dua bunyi, berjarak 0,25 sampai 0,6 detik,
+- yang lebih pelan paling tidak separuh kerasnya yang lain, dan keduanya paling tidak separuh kerasnya tepukan yang kamu ajarkan,
+- selain keduanya, tidak ada bunyi baru yang mencapai seperdua belas kerasnya. Gema tidak dianggap bunyi baru, karena gema hanya mereda,
+- masing-masing turun ke separuh puncaknya sendiri dalam 0,18 detik. Tepukan habis dalam sekejap, sedangkan kata yang diucapkan lebih panjang,
+- keyboard dan mouse tidak dipakai selama satu detik terakhir. Tangan yang mengetik tidak sedang bertepuk. Yang diketahui Nochi hanya apakah ada yang dipakai, bukan tombol apa. Ini butuh compositor dengan `ext-idle-notify-v1`, misalnya Hyprland. Tanpa itu, hanya bunyinya yang dinilai.
 
-Seberapa keras itu "keras" diukur dari tepukanmu sendiri. Saat fiturnya dinyalakan, Nochi mendengarkan dua tepukan dengan aturan yang sama, lalu menyimpan kerasnya. Sesudah itu, bunyi baru diperiksa kalau salah satunya mencapai seperempat dari itu. Jadi mikrofon yang pelan pun bisa dipakai tanpa menyetel angka.
+Seberapa keras itu "keras" diukur dari tepukanmu sendiri. Saat fiturnya dinyalakan, Nochi mendengarkan dua tepukan dengan aturan yang sama, lalu menyimpan kerasnya. Jadi mikrofon yang pelan pun bisa dipakai tanpa menyetel angka.
 
-Karena itu obrolan, musik, dan ketikan tidak memanggil Nochi. Yang masih bisa mengecohnya adalah dua bunyi pendek yang sekeras tepukan, misalnya ketukan di meja dekat mikrofon.
+Aturan ini diuji dengan rekaman ketikan, klik mouse, ketukan pintu, langkah kaki, batuk, dan obrolan yang dibuat sekeras tepukan. Yang masih bisa mengecohnya adalah tepat dua bunyi pendek yang sama-sama sekeras tepukan, misalnya kaleng yang dibuka atau batuk di dekat mikrofon.
 
 ## Mengerjakan
 
@@ -163,6 +164,6 @@ Kode Nochi sendiri tidak masuk ke caelestia. `Wrapper.qml` memuatnya lewat alama
 - API key hanya bisa dibaca pemiliknya,
 - slot tidak pernah mengubah file asli,
 - matanya mengikuti kursor,
-- dua tepukan memanggil Nochi setelah diajarkan, sedangkan ucapan, bunyi yang jauh lebih pelan, dan tepukan di depan layar yang terkunci tidak,
+- dua tepukan memanggil Nochi setelah diajarkan, sedangkan ucapan, rekaman ketikan, klik mouse, ketukan, bunyi yang lebih pelan, tepukan selama keyboard atau mouse dipakai, dan tepukan di depan layar yang terkunci tidak,
 - suara yang jauh lebih pelan dibuang dari rekaman,
 - warna yang dipilih bertahan setelah Nochi dimuat ulang atau crash.

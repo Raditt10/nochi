@@ -22,13 +22,13 @@ Tidak ada langkah konfirmasi. Begitu kamu berhenti bicara, tugasnya langsung jal
 
 Tepuk tangan dua kali, dan Nochi langsung mendengarkan tanpa kamu menyentuh apa pun. Fitur ini mati sampai kamu menyalakannya di pengaturan dan [mengajarkan tepukanmu](pengaturan.md#tepuk-dua-kali) sekali.
 
-1. Tepuk dua kali, kira-kira sama keras, dengan jarak seperti mengetuk pintu.
-2. Tunggu setengah detik sampai notch terbuka.
+1. Lepaskan keyboard dan mouse, lalu tepuk dua kali dengan jelas dan sama keras, dengan jarak seperti mengetuk pintu.
+2. Tunggu kira-kira satu detik sampai notch terbuka.
 3. Bicara seperti biasa.
 
-Satu tepukan tidak berpengaruh, begitu juga tepuk tangan yang ramai. Kalau tepukanmu tidak dikenali, tunggu sebentar lalu ulangi. Semakin dekat kamu ke mikrofon, semakin andal. Kalau dalam delapan detik tidak ada yang bicara, Nochi kembali diam tanpa pesan apa pun.
+Satu tepukan tidak berpengaruh, begitu juga tepuk tangan yang ramai, ketikan, dan klik mouse. Kalau tepukanmu tidak dikenali, tunggu sebentar lalu ulangi. Semakin dekat kamu ke mikrofon, semakin andal. Kalau dalam delapan detik tidak ada yang bicara, Nochi kembali diam tanpa pesan apa pun.
 
-Tepukan diabaikan selama Nochi bekerja, dan selama [layar terkunci](keamanan.md#tepuk-dua-kali). Di caelestia, tepukan juga diabaikan selama ada jendela layar penuh atau dashboard sedang terbuka.
+Tepukan diabaikan selama Nochi bekerja, sampai satu detik setelah keyboard atau mouse dipakai, dan selama [layar terkunci](keamanan.md#tepuk-dua-kali). Di caelestia, tepukan juga diabaikan selama ada jendela layar penuh atau dashboard sedang terbuka.
 
 ## Contoh perintah
 

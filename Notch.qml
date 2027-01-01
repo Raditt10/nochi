@@ -45,6 +45,7 @@ Item {
     readonly property var players: Mpris.players.values // bound here, because the list only loads once it is used
     property var paused: []
     readonly property bool attentive: settings.lesson !== "" || settings.clap > 0 && visible && ["idle", "done"].includes(phase) // waits for two claps
+    property bool handsBusy // at the keyboard or mouse within the last second, and hands that type do not clap
     property var sounds: [] // how loud it was since when, for the last 2.5 s
     readonly property bool hushed: phase === "listen" || voice.speaking // music would end up in the transcript, or drown the answer
 
@@ -79,30 +80,33 @@ Item {
         while (sounds[0].at < now - 2500)
             sounds.shift();
         const loudest = Math.max(...sounds.map(sound => sound.level));
-        if (loudest > settings.clap / 4 && level > loudest / 4) // a key press is quieter than that
+        if (loudest > settings.clap / 4 && level > loudest / 4)
             hush.restart();
     }
 
-    // Two bangs that are over soon, one at least a quarter as loud as the other, and nothing else that begins that loud.
-    // The echo of a clap only gets quieter, a word lasts longer. Tells how loud they were.
+    // Two bangs that are over soon, a clap's pace apart, about as loud as each other and as the claps that were taught, with
+    // nothing else beginning around them, not even quietly: a call that nobody made is worse than a clap that has to be repeated.
+    // Tells how loud they were.
     function clapped(now: real): real {
-        const floor = (settings.clap || Math.max(...sounds.map(sound => sound.level))) / 4;
-        const loud = sounds.filter(sound => sound.level > floor);
+        const loudest = Math.max(...sounds.map(sound => sound.level));
+        const taught = settings.clap ? Math.min(settings.clap, mic.gain ** -3) : loudest; // nothing gets louder than the limit of the microphone
+        const loud = sounds.filter(sound => sound.level > loudest / 12);
         const since = loud.reduce((since, { at }, i) => at - loud[i - 1]?.at > 700 ? loud[i - 1].at : since, 0); // what came before a pause was another try
         const burst = sounds.filter(sound => sound.at > since);
-        const loudest = Math.max(0, ...burst.map(sound => sound.level));
         const bangs = [];
         burst.forEach(({ level, at }, i) => {
             const before = Math.min(burst[i - 1]?.level, burst[i - 2]?.level);
-            if (level > loudest / 4 && (!bangs.length || level > before * 2 && at - bangs[bangs.length - 1].start > 150))
+            if (level > loudest / 12 && (!bangs.length || level > before * 2 && at - bangs[bangs.length - 1].start > 80))
                 bangs.push({ start: at, level: 0 });
             const bang = bangs[bangs.length - 1];
             if (bang)
                 bang.level = Math.max(bang.level, level);
-            if (level > bang?.level / 2) // of its own peak, the second clap is often quieter
+            if (level > bang?.level / 2)
                 bang.end = burst[i + 1]?.at ?? now;
         });
-        return bangs.length === 2 && bangs[1].start - bangs[0].start < 800 && bangs.every(({ start, end }) => end - start < 180) ? loudest : 0;
+        const pace = bangs[1]?.start - bangs[0]?.start;
+        return bangs.length === 2 && pace > 250 && pace < 600
+            && bangs.every(({ start, end, level }) => end - start < 180 && level > Math.max(taught, loudest) / 2) ? loudest : 0;
     }
 
     function send(text: string): void {
@@ -327,8 +331,10 @@ Item {
     Timer {
         id: hush // after something loud
 
-        interval: settings.lesson ? 900 : 300 // no complaint between two slow claps
+        interval: settings.lesson ? 900 : 600 // no complaint between two slow claps
         onTriggered: {
+            if (root.handsBusy)
+                return;
             const loudness = root.clapped(Date.now());
             const loudest = Math.max(...sounds.map(sound => sound.level));
             if (settings.lesson)
@@ -336,6 +342,14 @@ Item {
             else
                 unlocked.running = root.attentive && loudness > 0;
         }
+    }
+
+    // Without support for it in the compositor this never changes, and only the sound decides.
+    IdleMonitor {
+        enabled: root.attentive
+        timeout: 1
+        respectInhibitors: false // a playing video is not a hand
+        onIsIdleChanged: root.handsBusy = !isIdle
     }
 
     // Anybody can clap in front of a locked screen. Hyprland and logind (GNOME, KDE) tell, other lock programs are known by name.

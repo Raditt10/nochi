@@ -50,7 +50,7 @@ Nomor 1, 2, dan 5 adalah instruksi untuk AI di `prompt.md`, jadi kekuatannya ber
 
 Fitur ini mati sampai kamu menyalakannya, karena mikrofon harus tetap terbuka selama Nochi menunggu.
 
-- **Hanya kerasnya suara yang diukur.** Tidak ada suara yang direkam atau dikirim, dan hasil ukurannya dilupakan setelah 2,5 detik. Yang disimpan hanya satu angka, yaitu kerasnya tepukan yang kamu ajarkan. Rekaman baru dimulai setelah dua tepukan, sama seperti saat kamu mengklik notch.
+- **Hanya kerasnya suara yang diukur.** Tidak ada suara yang direkam atau dikirim, dan hasil ukurannya dilupakan setelah 2,5 detik. Yang disimpan hanya satu angka, yaitu kerasnya tepukan yang kamu ajarkan. Rekaman baru dimulai setelah dua tepukan, sama seperti saat kamu mengklik notch. Nochi juga diberi tahu desktopmu apakah keyboard atau mouse sedang dipakai, tapi tidak pernah tombol apa yang ditekan.
 - **Mikrofon ditutup** begitu fiturnya kamu matikan, begitu pengaturan ditutup sebelum Nochi hafal tepukanmu, dan selama Nochi dimatikan atau bersembunyi.
 - **Siapa pun bisa menepuk.** Nochi tidak mengenali orangnya. Teman di sebelahmu atau suara dari video pun bisa memanggilnya, dan ucapan yang terdengar sesudahnya dikerjakan sebagai perintah. Karena itu, jangan menyalakannya bersama **Akses penuh**.
 - **Layar terkunci.** Tepukan diabaikan di Hyprland, GNOME, dan KDE Plasma. Di desktop lain, ini berlaku untuk swaylock, hyprlock, gtklock, waylock, i3lock, slock, dan xsecurelock. Kalau pengunci layarmu tidak ada di daftar ini, jangan nyalakan fiturnya di tempat yang dilewati orang lain.
