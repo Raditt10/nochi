@@ -33,9 +33,9 @@
 
 | Fitur | Penjelasan |
 | :--- | :--- |
+| **Bebas pilih model AI** | **Tidak terikat pada satu AI.** [Pakai](#memilih-ai) Claude, ChatGPT, Gemini, OpenRouter, lebih dari 300 layanan lain, atau model di komputermu sendiri, dengan login atau API key milikmu. |
 | **Bicara, langsung jalan** | Tidak ada tombol kirim atau langkah konfirmasi. Diam dua detik, Nochi mulai bekerja. |
 | **Panggil dengan tepukan** | Tepuk tangan dua kali, dan Nochi langsung mendengarkan. Mati sampai kamu menyalakannya, lalu Nochi belajar dulu dari tepukanmu. |
-| **AI bebas pilih** | Claude, ChatGPT, Gemini, OpenRouter, atau lebih dari 300 layanan lain, dengan login atau API key milikmu. |
 | **Izin bertingkat** | Empat tingkat, dari hanya membaca sampai akses penuh, diingat untuk tiap layanan. |
 | **Suara tetap di komputermu** | Ucapanmu disalin dan jawabannya dibacakan secara lokal. Rekaman mikrofon tidak pernah dikirim ke mana pun. |
 | **Titip file** | Tarik sampai lima file ke Nochi dan ia memakannya. Tarik keluar lagi saat dibutuhkan. |
@@ -43,7 +43,7 @@
 | **Menyatu dengan caelestia** | Di caelestia shell, Nochi digambar sebagai bagian bingkai layar, latarnya ikut tema, dan punya saklar sendiri di quick toggles. |
 | **Wajah yang hidup** | Telinga, mata, dan mulutnya mengikuti apa yang sedang terjadi. |
 | **Mata yang menyala** | Saat menunggu, yang terlihat hanya dua mata yang menyala dalam warna pilihanmu. Di Hyprland, keduanya mengikuti kursor di seluruh layar. |
-| **Empat warna** | Ungu, biru, pink, atau kuning. Berganti dengan satu klik, dan tetap sama setelah komputer dinyalakan ulang. |
+| **Warna tema** | Ungu, biru, pink, atau kuning. Berganti dengan satu klik, dan tetap sama setelah komputer dinyalakan ulang. |
 
 <img src="./.github/wajah.webp" alt="Delapan ekspresi Nochi: siaga, mendengar, berpikir, bekerja, senang, bicara, waduh, dan tidur" width="100%" />
 
